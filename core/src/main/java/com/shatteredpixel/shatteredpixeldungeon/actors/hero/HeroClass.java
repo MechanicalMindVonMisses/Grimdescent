@@ -394,10 +394,14 @@ public enum HeroClass {
 	}
 	
 	public boolean isUnlocked(){
-		// Free Edition (billing disabled): Bloodbinder is unlocked for free.
+		// Free Edition (billing disabled): all 8 hero classes are unlocked immediately on fresh install.
+		if (!Billing.supportsBilling()) {
+			return true;
+		}
+
 		// When Play Billing is enabled later, Bloodbinder requires its expansion entitlement.
 		if (this == BLOODBINDER) {
-			return !Billing.supportsBilling() || Billing.isOwned(ProductSku.CLASS_BLOODBINDER);
+			return Billing.isOwned(ProductSku.CLASS_BLOODBINDER);
 		}
 
 		//always unlock free classes on debug builds

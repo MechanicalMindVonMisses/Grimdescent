@@ -62,6 +62,7 @@ public class BlightVial extends Item {
 	{
 		image = ItemSpriteSheet.POTION_JADE;
 		defaultAction = AC_CAST;
+		usesTargeting = true;
 		unique = true;
 		bones = false;
 	}

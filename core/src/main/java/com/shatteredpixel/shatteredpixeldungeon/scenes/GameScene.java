@@ -105,6 +105,7 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ResumeIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RightClickMenu;
 import com.shatteredpixel.shatteredpixeldungeon.grimdescent.corruption.CorruptionVignette;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.ui.HandheldControlPad;
 import com.shatteredpixel.shatteredpixeldungeon.grimdescent.sanctuary.SanctuaryManager;
 import com.shatteredpixel.shatteredpixeldungeon.grimdescent.sanctuary.SanctuaryScene;
 import com.shatteredpixel.shatteredpixeldungeon.ui.StatusPane;
@@ -209,6 +210,7 @@ public class GameScene extends PixelScene {
 	private static boolean invVisible = true;
 
 	private Toolbar toolbar;
+	private HandheldControlPad handheldPad;
 	private Toast prompt;
 
 	private AttackIndicator attack;
@@ -524,19 +526,29 @@ public class GameScene extends PixelScene {
 			bringToFront(status);
 		}
 
-		toolbar = new Toolbar();
-		toolbar.camera = uiCamera;
-		add( toolbar );
-
-		if (uiSize == 2) {
-			inventory = new InventoryPane();
-			inventory.camera = uiCamera;
-			inventory.setPos(uiCamera.width - inventory.width() - insets.right, uiCamera.height - inventory.height() - insets.bottom);
-			add(inventory);
-
-			toolbar.setRect( insets.left, uiCamera.height - toolbar.height() - inventory.height() - insets.bottom, uiCamera.width - insets.right, toolbar.height() );
+		if (uiSize == 0) {
+			toolbar = null;
+			handheldPad = new HandheldControlPad();
+			handheldPad.camera = uiCamera;
+			handheldPad.setInsets( insets );
+			handheldPad.setRect( 0, 0, uiCamera.width, uiCamera.height );
+			add( handheldPad );
 		} else {
-			toolbar.setRect( insets.left, uiCamera.height - toolbar.height() - insets.bottom, uiCamera.width - insets.right, toolbar.height() );
+			handheldPad = null;
+			toolbar = new Toolbar();
+			toolbar.camera = uiCamera;
+			add( toolbar );
+
+			if (uiSize == 2) {
+				inventory = new InventoryPane();
+				inventory.camera = uiCamera;
+				inventory.setPos(uiCamera.width - inventory.width() - insets.right, uiCamera.height - inventory.height() - insets.bottom);
+				add(inventory);
+
+				toolbar.setRect( insets.left, uiCamera.height - toolbar.height() - inventory.height() - insets.bottom, uiCamera.width - insets.right, toolbar.height() );
+			} else {
+				toolbar.setRect( insets.left, uiCamera.height - toolbar.height() - insets.bottom, uiCamera.width - insets.right, toolbar.height() );
+			}
 		}
 
 		if (insets.bottom > 0){
@@ -748,7 +760,8 @@ public class GameScene extends PixelScene {
 				GameLog.wipe();
 				GLog.p(Messages.get(GameScene.class, "tutorial_move_desktop"));
 			}
-			toolbar.visible = toolbar.active = false;
+			if (toolbar != null) toolbar.visible = toolbar.active = false;
+			if (handheldPad != null) handheldPad.visible = handheldPad.active = true;
 			status.visible = status.active = false;
 			if (inventory != null) inventory.visible = inventory.active = false;
 		}
@@ -974,10 +987,12 @@ public class GameScene extends PixelScene {
 
 		if (scene == null) return;
 
-		//move the camera center up a bit if we're on full UI and it is taking up lots of space
+		//move the camera center up a bit if we're on full UI or portrait handheld pad
 		if (scene.inventory != null && scene.inventory.visible
 				&& (uiCamera.width < 460 && uiCamera.height < 300)){
 			Camera.main.setCenterOffset(0, Math.min(300-uiCamera.height, 460-uiCamera.width) / Camera.main.zoom);
+		} else if (scene.handheldPad != null && !landscape()) {
+			Camera.main.setCenterOffset(0, 14f / Camera.main.zoom);
 		} else {
 			Camera.main.setCenterOffset(0, 0);
 		}
@@ -992,12 +1007,22 @@ public class GameScene extends PixelScene {
 		float tagWidth = Tag.SIZE + (tagsOnLeft ? insets.left : insets.right);
 		float tagLeft = tagsOnLeft ? 0 : uiCamera.width - tagWidth;
 
-		float y = SPDSettings.interfaceSize() == 0 ? scene.toolbar.top()-2 : scene.status.top()-2;
+		float bottomControlsTop = scene.handheldPad != null
+				? scene.handheldPad.controlsTop()
+				: (scene.toolbar != null ? scene.toolbar.top() : uiCamera.height - insets.bottom);
+
+		float y = SPDSettings.interfaceSize() == 0 ? bottomControlsTop - 2 : scene.status.top() - 2;
 		if (SPDSettings.interfaceSize() == 0){
-			if (tagsOnLeft) {
+			if (scene.handheldPad != null && landscape()) {
+				// Center the combat log cleanly in the channel between left D-Pad and right Action Pad
+				float logLeft = scene.handheldPad.dpadRight() + 4f;
+				float logRight = scene.handheldPad.actionPadLeft() - 4f;
+				float logW = Math.max(60f, logRight - logLeft);
+				scene.log.setRect(logLeft, uiCamera.height - insets.bottom - 4f, logW, 0);
+			} else if (tagsOnLeft) {
 				scene.log.setRect(tagWidth, y, uiCamera.width - tagWidth - insets.right, 0);
 			} else {
-				scene.log.setRect(insets.left, y, uiCamera.width - tagWidth - insets.left, 0);
+				scene.log.setRect(insets.left + 2, y, uiCamera.width - tagWidth - insets.left - 2, 0);
 			}
 		} else {
 			if (tagsOnLeft) {
@@ -1007,7 +1032,7 @@ public class GameScene extends PixelScene {
 			}
 		}
 
-		float pos = scene.toolbar.top();
+		float pos = bottomControlsTop - (scene.handheldPad != null ? 2 : 0);
 		if (tagsOnLeft && SPDSettings.interfaceSize() > 0){
 			pos = scene.status.top();
 		}
@@ -1129,7 +1154,11 @@ public class GameScene extends PixelScene {
 				}
 			};
 			prompt.camera = uiCamera;
-			prompt.setPos( (uiCamera.width - prompt.width()) / 2, uiCamera.height - 60 );
+			float promptY = uiCamera.height - 60;
+			if (handheldPad != null) {
+				promptY = Math.min(promptY, handheldPad.controlsTop() - prompt.height() - (landscape() ? 6 : 30));
+			}
+			prompt.setPos( (uiCamera.width - prompt.width()) / 2, promptY );
 
 			if (inventory != null && inventory.visible && prompt.right() > inventory.left() - 10){
 				prompt.setPos(inventory.left() - prompt.width() - 10, prompt.top());
@@ -1287,7 +1316,10 @@ public class GameScene extends PixelScene {
 	}
 	
 	public static void pickUp( Item item, int pos ) {
-		if (scene != null) scene.toolbar.pickup( item, pos );
+		if (scene != null) {
+			if (scene.handheldPad != null) scene.handheldPad.pickup( item, pos );
+			else if (scene.toolbar != null) scene.toolbar.pickup( item, pos );
+		}
 	}
 
 	public static void pickUpJournal( Item item, int pos ) {
@@ -1319,13 +1351,19 @@ public class GameScene extends PixelScene {
 					if (progress <= 0.5f) {
 						scene.status.alpha(2*progress);
 						scene.status.visible = scene.status.active = true;
-						scene.toolbar.visible = scene.toolbar.active = false;
+						if (scene.toolbar != null) scene.toolbar.visible = scene.toolbar.active = false;
 						if (scene.inventory != null) scene.inventory.visible = scene.inventory.active = false;
 					} else {
 						scene.status.alpha(1f);
 						scene.status.visible = scene.status.active = true;
-						scene.toolbar.alpha((progress - 0.5f)*2);
-						scene.toolbar.visible = scene.toolbar.active = true;
+						if (scene.toolbar != null) {
+							scene.toolbar.alpha((progress - 0.5f)*2);
+							scene.toolbar.visible = scene.toolbar.active = true;
+						}
+						if (scene.handheldPad != null) {
+							scene.handheldPad.alpha(1f);
+							scene.handheldPad.visible = scene.handheldPad.active = true;
+						}
 						if (scene.inventory != null){
 							scene.inventory.visible = scene.inventory.active = true;
 							scene.inventory.alpha((progress - 0.5f)*2);
@@ -1743,6 +1781,7 @@ public class GameScene extends PixelScene {
 		QuickSlotButton.cancel();
 		InventoryPane.cancelTargeting();
 		if (scene != null && scene.toolbar != null) scene.toolbar.examining = false;
+		if (scene != null && scene.handheldPad != null) scene.handheldPad.examining = false;
 		if (tagDisappeared) {
 			tagDisappeared = false;
 			updateTags = true;
@@ -1755,6 +1794,20 @@ public class GameScene extends PixelScene {
 	
 	public static void resetKeyHold(){
 		cellSelector.resetKeyHold();
+		if (scene != null && scene.handheldPad != null) {
+			scene.handheldPad.resetDPad();
+		}
+	}
+
+	public static boolean stepCardinal(int dx, int dy){
+		if (cellSelector == null) return false;
+		return cellSelector.stepCardinal(dx, dy);
+	}
+
+	public static void resetCardinalStep(){
+		if (cellSelector != null) {
+			cellSelector.resetLastCellMoved();
+		}
 	}
 
 	public static void examineCell( Integer cell ) {

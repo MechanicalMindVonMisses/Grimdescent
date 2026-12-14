@@ -411,6 +411,129 @@ public class PathFinder {
 		}
 	}
 	
+	public static boolean isCardinallyAdjacent( int a, int b, int mapWidth ) {
+		if (mapWidth <= 0 || a < 0 || b < 0) return false;
+		int ax = a % mapWidth;
+		int ay = a / mapWidth;
+		int bx = b % mapWidth;
+		int by = b / mapWidth;
+		return Math.abs(ax - bx) + Math.abs(ay - by) == 1;
+	}
+
+	public static Path findCardinal( int from, int to, boolean[] passable ) {
+
+		if (!buildCardinalDistanceMap( from, to, passable )) {
+			return null;
+		}
+
+		Path result = new Path();
+		int s = from;
+
+		do {
+			int minD = distance[s];
+			int mins = s;
+
+			int sx = s % width;
+			for (int i = 0; i < NEIGHBOURS4.length; i++) {
+				int offset = NEIGHBOURS4[i];
+				if ((offset == -1 && sx == 0) || (offset == +1 && sx == width - 1)) {
+					continue;
+				}
+				int n = s + offset;
+				if (n < 0 || n >= size) continue;
+
+				int thisD = distance[n];
+				if (thisD < minD) {
+					minD = thisD;
+					mins = n;
+				}
+			}
+			if (mins == s) {
+				return null;
+			}
+			s = mins;
+			result.add( s );
+		} while (s != to);
+
+		return result;
+	}
+
+	private static boolean buildCardinalDistanceMap( int from, int to, boolean[] passable ) {
+
+		if (from == to || from < 0 || from >= size || to < 0 || to >= size) {
+			return false;
+		}
+
+		System.arraycopy(maxVal, 0, distance, 0, maxVal.length);
+
+		boolean pathFound = false;
+
+		int head = 0;
+		int tail = 0;
+
+		queue[tail++] = to;
+		distance[to] = 0;
+
+		while (head < tail) {
+
+			int step = queue[head++];
+			if (step == from) {
+				pathFound = true;
+				break;
+			}
+			int nextDistance = distance[step] + 1;
+			int sx = step % width;
+
+			for (int i = 0; i < NEIGHBOURS4.length; i++) {
+				int offset = NEIGHBOURS4[i];
+				if ((offset == -1 && sx == 0) || (offset == +1 && sx == width - 1)) {
+					continue;
+				}
+				int n = step + offset;
+				if (n == from || (n >= 0 && n < size && passable[n] && (distance[n] > nextDistance))) {
+					queue[tail++] = n;
+					distance[n] = nextDistance;
+				}
+			}
+		}
+
+		return pathFound;
+	}
+
+	public static void buildCardinalDistanceMap( int to, boolean[] passable ) {
+
+		System.arraycopy(maxVal, 0, distance, 0, maxVal.length);
+
+		if (to < 0 || to >= size) {
+			return;
+		}
+
+		int head = 0;
+		int tail = 0;
+
+		queue[tail++] = to;
+		distance[to] = 0;
+
+		while (head < tail) {
+
+			int step = queue[head++];
+			int nextDistance = distance[step] + 1;
+			int sx = step % width;
+
+			for (int i = 0; i < NEIGHBOURS4.length; i++) {
+				int offset = NEIGHBOURS4[i];
+				if ((offset == -1 && sx == 0) || (offset == +1 && sx == width - 1)) {
+					continue;
+				}
+				int n = step + offset;
+				if (n >= 0 && n < size && passable[n] && (distance[n] > nextDistance)) {
+					queue[tail++] = n;
+					distance[n] = nextDistance;
+				}
+			}
+		}
+	}
+
 	@SuppressWarnings("serial")
 	public static class Path extends LinkedList<Integer> {
 	}

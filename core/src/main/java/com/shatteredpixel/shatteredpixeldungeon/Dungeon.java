@@ -1070,6 +1070,12 @@ public class Dungeon {
 		return PathFinder.find( ch.pos, to, findPassable(ch, pass, vis, chars) );
 
 	}
+
+	public static PathFinder.Path findCardinalPath(Char ch, int to, boolean[] pass, boolean[] vis, boolean chars) {
+
+		return PathFinder.findCardinal( ch.pos, to, findPassable(ch, pass, vis, chars) );
+
+	}
 	
 	public static int findStep(Char ch, int to, boolean[] pass, boolean[] visible, boolean chars ) {
 

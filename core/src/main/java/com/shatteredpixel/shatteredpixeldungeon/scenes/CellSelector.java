@@ -392,6 +392,41 @@ public class CellSelector extends ScrollArea {
 	//prevents repeated inputs when the hero isn't moving
 	private int lastCellMoved = 0;
 
+	public boolean stepCardinal(int dx, int dy){
+		if (Math.abs(dx) + Math.abs(dy) != 1){
+			return false;
+		}
+		if (Dungeon.hero == null || Dungeon.level == null || !Dungeon.hero.ready || GameScene.interfaceBlockingHero()){
+			return false;
+		}
+		if (GameScene.cancelCellSelector()){
+			return false;
+		}
+		int w = Dungeon.level.width();
+		int h = Dungeon.level.height();
+		int hx = Dungeon.hero.pos % w;
+		int hy = Dungeon.hero.pos / w;
+		int tx = hx + dx;
+		int ty = hy + dy;
+		if (tx < 0 || tx >= w || ty < 0 || ty >= h){
+			return false;
+		}
+		int cell = tx + ty * w;
+		if (cell == lastCellMoved){
+			return false;
+		}
+		lastCellMoved = cell;
+		Dungeon.hero.resting = false;
+		if (Dungeon.hero.handle( cell )) {
+			Dungeon.hero.next();
+		}
+		return true;
+	}
+
+	public void resetLastCellMoved(){
+		lastCellMoved = -1;
+	}
+
 	private boolean moveFromActions(GameAction... actions){
 		if (Dungeon.hero == null || !Dungeon.hero.ready){
 			return false;
@@ -401,64 +436,51 @@ public class CellSelector extends ScrollArea {
 			return false;
 		}
 
+		// Strictly enforce 4-way cardinal movement (never combine into diagonals)
 		Point direction = new Point();
 		for (GameAction action : actions) {
-			direction.offset(directionFromAction(action));
-		}
-		int cell = Dungeon.hero.pos;
-		//clamp to adjacent values (-1 to +1)
-		cell += GameMath.gate(-1, direction.x, +1);
-		cell += GameMath.gate(-1, direction.y, +1) * Dungeon.level.width();
-
-		if (cell != Dungeon.hero.pos && cell != lastCellMoved){
-			lastCellMoved = cell;
-			if (Dungeon.hero.handle( cell )) {
-				Dungeon.hero.next();
+			Point d = directionFromAction(action);
+			if (!d.isZero()) {
+				direction = d;
+				break;
 			}
-			return true;
-
-		} else {
+		}
+		if (direction.isZero()){
 			return false;
 		}
 
+		return stepCardinal(direction.x, direction.y);
+
 	}
 
-	private Point directionFromAction(GameAction action){
+	public static Point cardinalDirectionFromAction(GameAction action){
 		if (action == SPDAction.N)  return new Point( 0, -1);
-		if (action == SPDAction.NE) return new Point(+1, -1);
 		if (action == SPDAction.E)  return new Point(+1,  0);
-		if (action == SPDAction.SE) return new Point(+1, +1);
 		if (action == SPDAction.S)  return new Point( 0, +1);
-		if (action == SPDAction.SW) return new Point(-1, +1);;
 		if (action == SPDAction.W)  return new Point(-1,  0);
-		if (action == SPDAction.NW) return new Point(-1, -1);
 		else                        return new Point();
 	}
 
-	//~80% deadzone
-	private GameAction actionFromStick(float x, float y){
-		if (x > 0.5f){
-			if (y < -0.5f){
-				return SPDAction.NE;
-			} else if (y > 0.5f){
-				return SPDAction.SE;
-			} else if (x > 0.8f){
-				return SPDAction.E;
-			}
-		} else if (x < -0.5f){
-			if (y < -0.5f){
-				return SPDAction.NW;
-			} else if (y > 0.5f){
-				return SPDAction.SW;
-			} else if (x < -0.8f){
-				return SPDAction.W;
-			}
-		} else if (y > 0.8f){
-			return SPDAction.S;
-		} else if (y < -0.8f){
-			return SPDAction.N;
+	private Point directionFromAction(GameAction action){
+		return cardinalDirectionFromAction(action);
+	}
+
+	// Strictly 4-way cardinal analog stick mapping (~50% deadzone)
+	public static GameAction cardinalActionFromStick(float x, float y){
+		float ax = Math.abs(x);
+		float ay = Math.abs(y);
+		if (ax < 0.5f && ay < 0.5f){
+			return SPDAction.NONE;
 		}
-		return SPDAction.NONE;
+		if (ax >= ay){
+			return x > 0 ? SPDAction.E : SPDAction.W;
+		} else {
+			return y > 0 ? SPDAction.S : SPDAction.N;
+		}
+	}
+
+	private GameAction actionFromStick(float x, float y){
+		return cardinalActionFromStick(x, y);
 	}
 
 	public void processKeyHold() {

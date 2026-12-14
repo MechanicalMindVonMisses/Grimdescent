@@ -62,6 +62,7 @@ public class SanguineGrimoire extends Item {
 	{
 		image = ItemSpriteSheet.ARTIFACT_SPELLBOOK;
 		defaultAction = AC_BLOOD_BOLT;
+		usesTargeting = true;
 		unique = true;
 		bones = false;
 	}

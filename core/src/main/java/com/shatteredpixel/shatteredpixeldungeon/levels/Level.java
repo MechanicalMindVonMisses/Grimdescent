@@ -1556,6 +1556,10 @@ public abstract class Level implements Bundlable {
 	public boolean adjacent( int a, int b ) {
 		return distance( a, b ) == 1;
 	}
+
+	public boolean cardinallyAdjacent( int a, int b ) {
+		return PathFinder.isCardinallyAdjacent( a, b, width() );
+	}
 	
 	//uses Pythagorean theorem for true distance, as if there was no movement grid
 	public float trueDistance(int a, int b){

@@ -89,11 +89,24 @@ public abstract class Painter {
 			dy /= Math.abs(dy);
 		}
 		
-		set(level, Math.round(x), Math.round(y), value);
+		int prevX = Math.round(x);
+		int prevY = Math.round(y);
+		set(level, prevX, prevY, value);
+		boolean ensureCardinal = value == com.shatteredpixel.shatteredpixeldungeon.levels.Terrain.EMPTY
+				|| value == com.shatteredpixel.shatteredpixeldungeon.levels.Terrain.EMPTY_SP
+				|| value == com.shatteredpixel.shatteredpixeldungeon.levels.Terrain.WATER
+				|| value == com.shatteredpixel.shatteredpixeldungeon.levels.Terrain.GRASS;
 		while((movingbyX && to.x != x) || (!movingbyX && to.y != y)){
 			x += dx;
 			y += dy;
-			set(level, Math.round(x), Math.round(y), value);
+			int curX = Math.round(x);
+			int curY = Math.round(y);
+			if (ensureCardinal && curX != prevX && curY != prevY) {
+				set(level, prevX, curY, value);
+			}
+			set(level, curX, curY, value);
+			prevX = curX;
+			prevY = curY;
 		}
 	}
 

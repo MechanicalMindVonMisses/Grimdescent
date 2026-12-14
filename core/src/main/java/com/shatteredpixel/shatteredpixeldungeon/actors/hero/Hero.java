@@ -1883,7 +1883,7 @@ public class Hero extends Char {
 		
 		int step = -1;
 		
-		if (Dungeon.level.adjacent( pos, target )) {
+		if (Dungeon.level.cardinallyAdjacent( pos, target )) {
 
 			path = null;
 
@@ -1902,7 +1902,7 @@ public class Hero extends Char {
 		} else {
 
 			boolean newPath = false;
-			if (path == null || path.isEmpty() || !Dungeon.level.adjacent(pos, path.getFirst()))
+			if (path == null || path.isEmpty() || !Dungeon.level.cardinallyAdjacent(pos, path.getFirst()))
 				newPath = true;
 			else if (path.getLast() != target)
 				newPath = true;
@@ -1923,7 +1923,7 @@ public class Hero extends Char {
 					passable[i] = p[i] && (v[i] || m[i]);
 				}
 
-				PathFinder.Path newpath = Dungeon.findPath(this, target, passable, fieldOfView, true);
+				PathFinder.Path newpath = Dungeon.findCardinalPath(this, target, passable, fieldOfView, true);
 				if (newpath != null && path != null && newpath.size() > 2*path.size()){
 					path = null;
 				} else {
@@ -1936,7 +1936,7 @@ public class Hero extends Char {
 
 		}
 
-		if (step != -1) {
+		if (step != -1 && Dungeon.level.cardinallyAdjacent(pos, step)) {
 
 			float delay = 1;
 

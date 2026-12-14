@@ -68,10 +68,12 @@ public class HeroClassesIntegrationTest {
 	}
 
 	@Test
-	void freeEditionUnlocksBloodbinderThemesAndSkinsWithoutBilling() {
+	void freeEditionUnlocksAllEightClassesThemesAndSkinsWithoutBilling() {
 		Billing.initialize(null);
 		assertFalse(Billing.supportsBilling());
-		assertTrue(HeroClass.BLOODBINDER.isUnlocked());
+		for (HeroClass cls : HeroClass.values()) {
+			assertTrue(cls.isUnlocked(), cls + " should be immediately unlocked in Free Edition");
+		}
 		assertTrue(ThemeManager.isCursedOrderSkinOwned());
 		for (UITheme theme : UITheme.values()) {
 			assertTrue(ThemeManager.isThemeUnlocked(theme), theme + " should be free when billing is disabled");
@@ -83,10 +85,12 @@ public class HeroClassesIntegrationTest {
 		SanguineGrimoire grimoire = new SanguineGrimoire();
 		assertEquals("BLOOD BOLT", grimoire.actionName(SanguineGrimoire.AC_BLOOD_BOLT, null));
 		assertEquals("CRIMSON WARD", grimoire.actionName(SanguineGrimoire.AC_CRIMSON_WARD, null));
+		assertTrue(grimoire.usesTargeting, "SanguineGrimoire must support quickslot auto-aim targeting");
 
 		BlightVial vial = new BlightVial();
 		assertEquals("CAST BLIGHT", vial.actionName(BlightVial.AC_CAST, null));
 		assertEquals("DISTILL", vial.actionName(BlightVial.AC_PURGE, null));
+		assertTrue(vial.usesTargeting, "BlightVial must support quickslot auto-aim targeting");
 
 		TonicOfClarity tonic = new TonicOfClarity();
 		assertEquals("DRINK", tonic.actionName(TonicOfClarity.AC_DRINK, null));
