@@ -42,6 +42,8 @@ import com.badlogic.gdx.graphics.g2d.freetype.FreeType;
 import com.badlogic.gdx.utils.GdxNativesLoader;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
+import com.shatteredpixel.shatteredpixeldungeon.services.billing.Billing;
+import com.shatteredpixel.shatteredpixeldungeon.services.billing.BillingImpl;
 import com.shatteredpixel.shatteredpixeldungeon.services.news.News;
 import com.shatteredpixel.shatteredpixeldungeon.services.news.NewsImpl;
 import com.shatteredpixel.shatteredpixeldungeon.services.updates.UpdateImpl;
@@ -124,12 +126,21 @@ public class AndroidLauncher extends AndroidApplication {
 
 			// grab preferences directly using our instance first
 			// so that we don't need to rely on Gdx.app, which isn't initialized yet.
-			// Note that we use a different prefs name on android for legacy purposes,
-			// this is the default prefs filename given to an android app (.xml is automatically added to it)
-			SPDSettings.set(instance.getPreferences("ShatteredPixelDungeon"));
+			SPDSettings.set(instance.getPreferences("Grimdescent"));
+
+			if (BillingImpl.supportsBilling()) {
+				BillingImpl.bindActivity(this);
+				String salt = android.provider.Settings.Secure.getString(
+						getContentResolver(), android.provider.Settings.Secure.ANDROID_ID);
+				Billing.initialize(BillingImpl.getBillingService(),
+						"grimdescent.android." + (salt != null ? salt : getPackageName()));
+			}
 
 		} else {
 			instance = this;
+			if (BillingImpl.supportsBilling()) {
+				BillingImpl.bindActivity(this);
+			}
 		}
 
 		//Shattered still overrides the back gesture behaviour, but we need to do it in a new way
@@ -183,6 +194,10 @@ public class AndroidLauncher extends AndroidApplication {
 			finishAndRemoveTask();
 		}
 		super.onResume();
+		if (BillingImpl.supportsBilling()) {
+			BillingImpl.bindActivity(this);
+			Billing.restorePurchases(null);
+		}
 	}
 
 	@SuppressLint("GestureBackNavigation")

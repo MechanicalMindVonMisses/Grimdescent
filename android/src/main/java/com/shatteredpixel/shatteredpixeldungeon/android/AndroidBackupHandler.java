@@ -30,6 +30,7 @@ import android.os.ParcelFileDescriptor;
 
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Rankings;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.sanctuary.SanctuaryProfile;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Journal;
 
 import java.io.File;
@@ -49,10 +50,13 @@ public class AndroidBackupHandler extends BackupAgent {
 		
 		//does not backup runs in progress, to prevent cheating.
 		
-		//store shared preferences
-		fullBackupFile(new File(getFilesDir().getParent() + "/shared_prefs/ShatteredPixelDungeon.xml"), data);
+		//store shared preferences (Grimdescent.xml)
+		File prefs = new File(getFilesDir().getParent() + "/shared_prefs/Grimdescent.xml");
+		if (prefs.exists() && !prefs.isDirectory()) {
+			fullBackupFile(prefs, data);
+		}
 		
-		//store game data
+		//store game data & Sanctuary meta-progression
 		File file = getFile( getFilesDir(), Rankings.RANKINGS_FILE );
 		if (file != null){
 			fullBackupFile( file , data);
@@ -63,6 +67,14 @@ public class AndroidBackupHandler extends BackupAgent {
 		}
 		file = getFile( getFilesDir(), Journal.JOURNAL_FILE );
 		if (file != null){
+			fullBackupFile( file , data);
+		}
+		file = getFile( getFilesDir(), SanctuaryProfile.PROFILE_FILE );
+		if (file != null && file.exists()){
+			fullBackupFile( file , data);
+		}
+		file = getFile( getFilesDir(), SanctuaryProfile.BACKUP_FILE );
+		if (file != null && file.exists()){
 			fullBackupFile( file , data);
 		}
 	}

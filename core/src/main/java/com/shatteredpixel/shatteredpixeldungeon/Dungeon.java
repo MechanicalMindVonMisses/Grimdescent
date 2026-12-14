@@ -43,6 +43,8 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Blacksmith;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Ghost;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Imp;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Wandmaker;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.corruption.Corruption;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.sanctuary.SanctuaryManager;
 import com.shatteredpixel.shatteredpixeldungeon.items.Amulet;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
@@ -284,6 +286,7 @@ public class Dungeon {
 		Badges.reset();
 		
 		GamesInProgress.selectedClass.initHero( hero );
+		SanctuaryManager.applyToNewRun( hero );
 	}
 
 	public static boolean isChallenged( int mask ) {
@@ -873,6 +876,7 @@ public class Dungeon {
 		if (WndResurrect.instance == null) {
 			updateLevelExplored();
 			Statistics.gameWon = false;
+			SanctuaryManager.awardRunEndShards( hero, false );
 			Rankings.INSTANCE.submit( false, cause );
 		}
 	}
@@ -883,6 +887,7 @@ public class Dungeon {
 		Statistics.gameWon = true;
 
 		hero.belongings.identify();
+		SanctuaryManager.awardRunEndShards( hero, true );
 
 		Rankings.INSTANCE.submit( true, cause );
 	}

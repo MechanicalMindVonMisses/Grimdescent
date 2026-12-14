@@ -66,8 +66,8 @@ public class AndroidMissingNativesHandler extends Activity {
 		}
 
 		TextView text = new TextView(this);
-		String message = "Shattered Pixel Dungeon failed to access some of its internal code and cannot start!\n\n" +
-				"Try downloading the game from an official source if you haven't already. You can also screenshot this debug info and send it to the developer (Evan@ShatteredPixel.com):";
+		String message = "Grimdescent failed to access some of its internal native libraries and cannot start!\n\n" +
+				"Try reinstalling from Google Play. You can also screenshot this debug info and report it at https://github.com/MechanicalMindVonMisses/Grimdescent/issues:";
 
 		message += "\n\nPackage: " + getPackageName();
 		message += "\nVersion: " + versionName + " (" + versionCode + ")";

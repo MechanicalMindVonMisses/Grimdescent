@@ -24,6 +24,8 @@ package com.shatteredpixel.shatteredpixeldungeon.items.armor;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.classes.BloodbinderArmor;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.classes.PlaguebearerArmor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
@@ -117,6 +119,12 @@ abstract public class ClassArmor extends Armor {
 				break;
 			case CLERIC:
 				classArmor = new ClericArmor();
+				break;
+			case PLAGUEBEARER:
+				classArmor = new PlaguebearerArmor();
+				break;
+			case BLOODBINDER:
+				classArmor = new BloodbinderArmor();
 				break;
 		}
 		

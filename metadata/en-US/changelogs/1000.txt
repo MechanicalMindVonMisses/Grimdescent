@@ -1,0 +1,6 @@
+Grimdescent v1.0.0 — Initial Release:
+- Dark gothic visual overhaul, custom UI themes, and synthesized gothic soundtrack
+- 0-100 Corruption & Sanity system with Dark Altars, Sanctified Shrines, and Abyss Stalkers
+- The Sanctuary persistent meta-progression hub (8 Relics, Altar Blessings, Dark Contracts)
+- Two original hero classes: The Plaguebearer (free) and The Bloodbinder (expansion)
+- Portrait & landscape mobile playability with zero ads and ethical Google Play Billing

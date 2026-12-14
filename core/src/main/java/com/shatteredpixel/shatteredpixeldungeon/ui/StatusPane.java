@@ -28,6 +28,8 @@ import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CircleArc;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.corruption.Corruption;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.corruption.CorruptionBar;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
@@ -76,6 +78,7 @@ public class StatusPane extends Component {
 
 	private BusyIndicator busy;
 	private CircleArc counter;
+	private CorruptionBar corruptionBar;
 
 	private boolean large;
 
@@ -210,6 +213,9 @@ public class StatusPane extends Component {
 		counter = new CircleArc(18, 4.25f);
 		counter.color( 0x808080, true );
 		counter.show(this, busy.center(), 0f);
+
+		corruptionBar = new CorruptionBar();
+		add( corruptionBar );
 	}
 
 	@Override
@@ -256,6 +262,8 @@ public class StatusPane extends Component {
 
 			busy.x = x + bg.width + 1;
 			busy.y = y + bg.height - 9;
+
+			corruptionBar.setRect(x + 30, y - 9, 128, 8);
 		} else {
 			exp.x = x+2;
 			exp.y = y+30;
@@ -309,6 +317,8 @@ public class StatusPane extends Component {
 
 			busy.x = x + 1;
 			busy.y = y + 37;
+
+			corruptionBar.setRect(x + 12, y + 38, 68, 7);
 		}
 
 		counter.point(busy.center());
@@ -434,6 +444,7 @@ public class StatusPane extends Component {
 		compass.alpha(value);
 		busy.alpha(value);
 		counter.alpha(value);
+		if (corruptionBar != null) corruptionBar.alpha(value);
 	}
 
 	public void showStarParticles(){

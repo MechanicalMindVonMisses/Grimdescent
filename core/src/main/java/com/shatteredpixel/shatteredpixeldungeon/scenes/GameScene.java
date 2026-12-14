@@ -104,6 +104,9 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.MenuPane;
 import com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ResumeIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RightClickMenu;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.corruption.CorruptionVignette;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.sanctuary.SanctuaryManager;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.sanctuary.SanctuaryScene;
 import com.shatteredpixel.shatteredpixeldungeon.ui.StatusPane;
 import com.shatteredpixel.shatteredpixeldungeon.ui.StyledButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Tag;
@@ -443,6 +446,10 @@ public class GameScene extends PixelScene {
 		if (screentop == 0 && uiSize == 0){
 			screentop--; //on mobile UI, if we render in fullscreen, clip the top 1px;
 		}
+
+		CorruptionVignette vignette = new CorruptionVignette(uiCamera.width, uiCamera.height);
+		vignette.camera = uiCamera;
+		add(vignette);
 
 		menu = new MenuPane();
 		menu.camera = uiCamera;
@@ -1576,6 +1583,33 @@ public class GameScene extends PixelScene {
 		);
 		scene.add(restart);
 
+		SanctuaryManager.RunRewardSummary reward = SanctuaryManager.getLastRunReward();
+		String sanctLabel = reward != null
+				? "Sanctuary (+" + reward.shardsEarned + " Shards)"
+				: "The Sanctuary";
+		StyledButton sanctuary = new StyledButton(Chrome.Type.GREY_BUTTON_TR, sanctLabel, 8){
+			@Override
+			protected void onClick() {
+				ShatteredPixelDungeon.switchNoFade(SanctuaryScene.class);
+			}
+
+			@Override
+			public void update() {
+				alpha((float)Math.pow(gameOver.am, 2));
+				super.update();
+			}
+		};
+		sanctuary.icon(Icons.get(Icons.TALENT));
+		sanctuary.textColor(0xC8A96A);
+		sanctuary.alpha(0);
+		sanctuary.camera = uiCamera;
+		sanctuary.setSize(Math.max(96, sanctuary.reqWidth() + 6), 20);
+		sanctuary.setPos(
+				align(uiCamera, (sanctuary.camera.width - sanctuary.width()) / 2),
+				restart.bottom() + 2
+		);
+		scene.add(sanctuary);
+
 		StyledButton menu = new StyledButton(Chrome.Type.GREY_BUTTON_TR, Messages.get(WndKeyBindings.class, "menu"), 9){
 			@Override
 			protected void onClick() {
@@ -1594,7 +1628,7 @@ public class GameScene extends PixelScene {
 		menu.setSize(Math.max(80, menu.reqWidth()), 20);
 		menu.setPos(
 				align(uiCamera, (menu.camera.width - menu.width()) / 2),
-				restart.bottom() + 2
+				sanctuary.bottom() + 2
 		);
 		scene.add(menu);
 	}

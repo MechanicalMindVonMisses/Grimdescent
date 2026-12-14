@@ -194,8 +194,29 @@ public enum Talent {
 	DIVINE_INTERVENTION(177, 4), JUDGEMENT(178, 4), FLASH(179, 4),
 	//Trinity T4
 	BODY_FORM(180, 4), MIND_FORM(181, 4), SPIRIT_FORM(182, 4),
+	//Cleric T4
 	//Power of Many T4
 	BEAMING_RAY(183, 4), LIFE_LINK(184, 4), STASIS(185, 4),
+
+	//Plaguebearer T1-T4
+	BITTER_HERBS(0), APOTHECARY_EYE(33), PESTILENT_BLOW(2), ASHEN_WARD(35),
+	PURIFYING_DRAUGHT(100), MIASMA_SIPHON(47), CENSER_REACH(7), BLIGHT_STEP(71), TOXIC_IMMUNITY_TALENT(4),
+	PLAGUE_DOCTOR(169, 3), PENITENT_RESOLVE(9, 3),
+	VIRULENT_FOG(81, 3), CHOKING_SPORES(46, 3), CONTAGION_SPREAD(48, 3),
+	BLOODIED_FLAIL(11, 3), ECSTASY_OF_PAIN(12, 3), CORRUPT_PURGE(13, 3),
+	DENSE_MIASMA(81, 4), ROT_TOUCH(82, 4), PLAGUE_RECALL(83, 4),
+	PURE_INCENSE(177, 4), WARDING_ASH(178, 4), LINGERING_GRACE(179, 4),
+	WHIP_REACH(20, 4), INFECTED_WOUNDS(21, 4), RELENTLESS_SCOURGE(22, 4),
+
+	//Bloodbinder T1-T4
+	CRIMSON_FEAST(128), OCCULT_INTUITION(65), SANGUINE_EDGE(66), BLOOD_WARD(131),
+	VITAL_OFFERING(132), DARK_INSCRIPTION(37), VEIN_SENSE(39), COAGULATE(40), RUTHLESS_HARVEST(135),
+	BLOOD_TITHE(41, 3), ABYSSAL_PACT(73, 3),
+	CRIMSON_SURGE(43, 3), SIPHON_NOVA(44, 3), FORBIDDEN_VERSE(45, 3),
+	CULL_THE_WEAK(75, 3), BLEEDING_TRAIL(76, 3), SCYTHE_MOMENTUM(77, 3),
+	NOVA_RADIUS(49, 4), VAMPIRIC_SURGE(50, 4), BLOOD_ECHO(51, 4),
+	MIST_STEP(87, 4), SHADOW_CLOT(88, 4), CRIMSON_AMBUSHER(89, 4),
+	REAPERS_MARK(84, 4), SOUL_HARVEST(85, 4), DEATHS_MOMENTUM(86, 4),
 
 	//universal T4
 	HEROIC_ENERGY(26, 4), //See icon() and title() for special logic for this one
@@ -463,6 +484,10 @@ public enum Talent {
 					return 154;
 				case CLERIC:
 					return 186;
+				case PLAGUEBEARER:
+					return 90;
+				case BLOODBINDER:
+					return 58;
 			}
 		} else {
 			return icon;
@@ -897,6 +922,22 @@ public enum Talent {
 			}
 		}
 
+		if (hero.hasTalent(Talent.PESTILENT_BLOW) && enemy.buff(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Poison.class) != null) {
+			dmg += 1 + hero.pointsInTalent(Talent.PESTILENT_BLOW);
+		}
+		if (hero.hasTalent(Talent.SANGUINE_EDGE) && enemy.buff(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bleeding.class) != null) {
+			dmg += 1 + hero.pointsInTalent(Talent.SANGUINE_EDGE);
+		}
+		if (hero.hasTalent(Talent.BLOODIED_FLAIL)) {
+			int cor = com.shatteredpixel.shatteredpixeldungeon.grimdescent.corruption.Corruption.stateOf(hero).getValue();
+			if (cor >= 50) {
+				dmg += hero.pointsInTalent(Talent.BLOODIED_FLAIL) * 2;
+			}
+		}
+		if (hero.hasTalent(Talent.CULL_THE_WEAK) && enemy.HP <= enemy.HT / 2) {
+			dmg += 2 * hero.pointsInTalent(Talent.CULL_THE_WEAK);
+		}
+
 		if (hero.buff(Talent.SpiritBladesTracker.class) != null
 				&& Random.Int(10) < 3*hero.pointsInTalent(Talent.SPIRIT_BLADES)){
 			SpiritBow bow = hero.belongings.getItem(SpiritBow.class);
@@ -995,6 +1036,12 @@ public enum Talent {
 			case CLERIC:
 				Collections.addAll(tierTalents, SATIATED_SPELLS, HOLY_INTUITION, SEARING_LIGHT, SHIELD_OF_LIGHT);
 				break;
+			case PLAGUEBEARER:
+				Collections.addAll(tierTalents, BITTER_HERBS, APOTHECARY_EYE, PESTILENT_BLOW, ASHEN_WARD);
+				break;
+			case BLOODBINDER:
+				Collections.addAll(tierTalents, CRIMSON_FEAST, OCCULT_INTUITION, SANGUINE_EDGE, BLOOD_WARD);
+				break;
 		}
 		for (Talent talent : tierTalents){
 			if (replacements.containsKey(talent)){
@@ -1024,6 +1071,12 @@ public enum Talent {
 			case CLERIC:
 				Collections.addAll(tierTalents, ENLIGHTENING_MEAL, RECALL_INSCRIPTION, SUNRAY, DIVINE_SENSE, BLESS);
 				break;
+			case PLAGUEBEARER:
+				Collections.addAll(tierTalents, PURIFYING_DRAUGHT, MIASMA_SIPHON, CENSER_REACH, BLIGHT_STEP, TOXIC_IMMUNITY_TALENT);
+				break;
+			case BLOODBINDER:
+				Collections.addAll(tierTalents, VITAL_OFFERING, DARK_INSCRIPTION, VEIN_SENSE, COAGULATE, RUTHLESS_HARVEST);
+				break;
 		}
 		for (Talent talent : tierTalents){
 			if (replacements.containsKey(talent)){
@@ -1052,6 +1105,12 @@ public enum Talent {
 				break;
 			case CLERIC:
 				Collections.addAll(tierTalents, CLEANSE, LIGHT_READING);
+				break;
+			case PLAGUEBEARER:
+				Collections.addAll(tierTalents, PLAGUE_DOCTOR, PENITENT_RESOLVE);
+				break;
+			case BLOODBINDER:
+				Collections.addAll(tierTalents, BLOOD_TITHE, ABYSSAL_PACT);
 				break;
 		}
 		for (Talent talent : tierTalents){
@@ -1116,6 +1175,18 @@ public enum Talent {
 				break;
 			case PALADIN:
 				Collections.addAll(tierTalents, LAY_ON_HANDS, AURA_OF_PROTECTION, WALL_OF_LIGHT);
+				break;
+			case MIASMIST:
+				Collections.addAll(tierTalents, VIRULENT_FOG, CHOKING_SPORES, CONTAGION_SPREAD);
+				break;
+			case FLAGELLANT:
+				Collections.addAll(tierTalents, BLOODIED_FLAIL, ECSTASY_OF_PAIN, CORRUPT_PURGE);
+				break;
+			case HEMOMANCER:
+				Collections.addAll(tierTalents, CRIMSON_SURGE, SIPHON_NOVA, FORBIDDEN_VERSE);
+				break;
+			case REAPER:
+				Collections.addAll(tierTalents, CULL_THE_WEAK, BLEEDING_TRAIL, SCYTHE_MOMENTUM);
 				break;
 		}
 		for (Talent talent : tierTalents){

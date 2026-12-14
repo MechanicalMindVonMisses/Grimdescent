@@ -46,7 +46,21 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.rogue.Smok
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.warrior.Endure;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.warrior.HeroicLeap;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.warrior.Shockwave;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.classes.BlightVial;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.classes.CenserFlail;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.classes.CrimsonNova;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.classes.PestilenceCloud;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.classes.RitualAthame;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.classes.SanctuaryCenser;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.classes.SanguineGrimoire;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.classes.SanguineVeil;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.classes.ScourgeLash;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.classes.SoulReap;
 import com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfToxicGas;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRetribution;
+import com.shatteredpixel.shatteredpixeldungeon.services.billing.Billing;
+import com.shatteredpixel.shatteredpixeldungeon.services.billing.ProductSku;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.Waterskin;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.ClothArmor;
@@ -89,7 +103,9 @@ public enum HeroClass {
 	ROGUE( HeroSubClass.ASSASSIN, HeroSubClass.FREERUNNER ),
 	HUNTRESS( HeroSubClass.SNIPER, HeroSubClass.WARDEN ),
 	DUELIST( HeroSubClass.CHAMPION, HeroSubClass.MONK ),
-	CLERIC( HeroSubClass.PRIEST, HeroSubClass.PALADIN );
+	CLERIC( HeroSubClass.PRIEST, HeroSubClass.PALADIN ),
+	PLAGUEBEARER( HeroSubClass.MIASMIST, HeroSubClass.FLAGELLANT ),
+	BLOODBINDER( HeroSubClass.HEMOMANCER, HeroSubClass.REAPER );
 
 	private HeroSubClass[] subClasses;
 
@@ -140,6 +156,14 @@ public enum HeroClass {
 			case CLERIC:
 				initCleric( hero );
 				break;
+
+			case PLAGUEBEARER:
+				initPlaguebearer( hero );
+				break;
+
+			case BLOODBINDER:
+				initBloodbinder( hero );
+				break;
 		}
 
 		if (SPDSettings.quickslotWaterskin()) {
@@ -167,6 +191,10 @@ public enum HeroClass {
 				return Badges.Badge.MASTERY_DUELIST;
 			case CLERIC:
 				return Badges.Badge.MASTERY_CLERIC;
+			case PLAGUEBEARER:
+				return Badges.Badge.MASTERY_PLAGUEBEARER;
+			case BLOODBINDER:
+				return Badges.Badge.MASTERY_BLOODBINDER;
 		}
 		return null;
 	}
@@ -260,6 +288,32 @@ public enum HeroClass {
 		new ScrollOfRemoveCurse().identify();
 	}
 
+	private static void initPlaguebearer( Hero hero ) {
+		(hero.belongings.weapon = new CenserFlail()).identify();
+		hero.belongings.weapon.activate(hero);
+
+		BlightVial vial = new BlightVial();
+		vial.identify().collect();
+
+		Dungeon.quickslot.setSlot(0, vial);
+
+		new PotionOfToxicGas().identify();
+		new ScrollOfRemoveCurse().identify();
+	}
+
+	private static void initBloodbinder( Hero hero ) {
+		(hero.belongings.weapon = new RitualAthame()).identify();
+		hero.belongings.weapon.activate(hero);
+
+		SanguineGrimoire grimoire = new SanguineGrimoire();
+		grimoire.identify().collect();
+
+		Dungeon.quickslot.setSlot(0, grimoire);
+
+		new PotionOfHealing().identify();
+		new ScrollOfRetribution().identify();
+	}
+
 	public String title() {
 		return Messages.get(HeroClass.class, name());
 	}
@@ -290,6 +344,10 @@ public enum HeroClass {
 				return new ArmorAbility[]{new Challenge(), new ElementalStrike(), new Feint()};
 			case CLERIC:
 				return new ArmorAbility[]{new AscendedForm(), new Trinity(), new PowerOfMany()};
+			case PLAGUEBEARER:
+				return new ArmorAbility[]{new PestilenceCloud(), new SanctuaryCenser(), new ScourgeLash()};
+			case BLOODBINDER:
+				return new ArmorAbility[]{new CrimsonNova(), new SanguineVeil(), new SoulReap()};
 		}
 	}
 
@@ -307,6 +365,10 @@ public enum HeroClass {
 				return Assets.Sprites.DUELIST;
 			case CLERIC:
 				return Assets.Sprites.CLERIC;
+			case PLAGUEBEARER:
+				return Assets.Sprites.PLAGUEBEARER;
+			case BLOODBINDER:
+				return Assets.Sprites.BLOODBINDER;
 		}
 	}
 
@@ -324,11 +386,20 @@ public enum HeroClass {
 				return Assets.Splashes.DUELIST;
 			case CLERIC:
 				return Assets.Splashes.CLERIC;
+			case PLAGUEBEARER:
+				return Assets.Splashes.PLAGUEBEARER;
+			case BLOODBINDER:
+				return Assets.Splashes.BLOODBINDER;
 		}
 	}
 	
 	public boolean isUnlocked(){
-		//always unlock on debug builds
+		// Bloodbinder is gated by Play Billing entitlement even outside badges
+		if (this == BLOODBINDER) {
+			return Billing.isOwned(ProductSku.CLASS_BLOODBINDER);
+		}
+
+		//always unlock free classes on debug builds
 		if (DeviceCompat.isDebug()) return true;
 
 		switch (this){
@@ -344,6 +415,8 @@ public enum HeroClass {
 				return Badges.isUnlocked(Badges.Badge.UNLOCK_DUELIST);
 			case CLERIC:
 				return Badges.isUnlocked(Badges.Badge.UNLOCK_CLERIC);
+			case PLAGUEBEARER:
+				return Badges.isUnlocked(Badges.Badge.BOSS_SLAIN_1);
 		}
 	}
 	

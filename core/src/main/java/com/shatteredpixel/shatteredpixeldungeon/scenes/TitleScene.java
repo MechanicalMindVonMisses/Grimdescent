@@ -30,6 +30,8 @@ import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.effects.BannerSprites;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Fireball;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.sanctuary.SanctuaryScene;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.store.StoreScene;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Languages;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.services.news.News;
@@ -115,8 +117,8 @@ public class TitleScene extends PixelScene {
 		align(title);
 
 		if (landscape()){
-			leftFB = placeTorch(title.x + 30, title.y + 35);
-			rightFB = placeTorch(title.x + title.width - 30, title.y + 35);
+			leftFB = placeTorch(title.x - 4, title.y + 34);
+			rightFB = placeTorch(title.x + title.width + 4, title.y + 34);
 		} else {
 			leftFB = placeTorch(title.x + 16, title.y + 70);
 			rightFB = placeTorch(title.x + title.width - 16, title.y + 70);
@@ -193,8 +195,14 @@ public class TitleScene extends PixelScene {
 		btnJournal.icon(Icons.get(Icons.JOURNAL));
 		add(btnJournal);
 
-		btnNews = new NewsButton(GREY_TR, Messages.get(this, "news"));
-		btnNews.icon(Icons.get(Icons.NEWS));
+		btnNews = new StyledButton(GREY_TR, "Sanctuary"){
+			@Override
+			protected void onClick() {
+				ShatteredPixelDungeon.switchNoFade( SanctuaryScene.class );
+			}
+		};
+		btnNews.icon(Icons.get(Icons.TALENT));
+		btnNews.textColor(0xC8A96A);
 		add(btnNews);
 
 		btnChanges = new ChangesButton(GREY_TR, Messages.get(this, "changes"));
@@ -210,7 +218,7 @@ public class TitleScene extends PixelScene {
 				ShatteredPixelDungeon.switchScene( AboutScene.class );
 			}
 		};
-		btnAbout.icon(Icons.get(Icons.SHPX));
+		btnAbout.icon(Icons.get(Icons.INFO));
 		add(btnAbout);
 		
 		final int BTN_HEIGHT = 20;
@@ -485,7 +493,7 @@ public class TitleScene extends PixelScene {
 
 		@Override
 		protected void onClick() {
-			ShatteredPixelDungeon.switchNoFade(SupporterScene.class);
+			ShatteredPixelDungeon.switchNoFade(StoreScene.class);
 		}
 	}
 }

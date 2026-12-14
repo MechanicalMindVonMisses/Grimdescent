@@ -32,6 +32,9 @@ import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Journal;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.services.billing.Billing;
+import com.shatteredpixel.shatteredpixeldungeon.services.billing.BillingService;
+import com.shatteredpixel.shatteredpixeldungeon.services.billing.ProductSku;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ActionIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.ui.CheckBox;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ExitButton;
@@ -93,6 +96,7 @@ public class HeroSelectScene extends PixelScene {
 	private IconButton btnExit;
 
 	private RectF insets;
+	private int portraitRows = 1;
 
 	private static boolean heroWasRandomized = true;
 	private static boolean chalWasRandomized = false;
@@ -255,14 +259,16 @@ public class HeroSelectScene extends PixelScene {
 			title.setPos(insets.left + (leftArea - title.width())/2f, (h-uiHeight)/2f);
 			align(title);
 
-			int btnWidth = HeroBtn.MIN_WIDTH + 15;
+			int cols = (int)Math.ceil(heroBtns.size()/2f);
+			int maxBtnWidth = (int)Math.floor((leftArea - 8 - (cols - 1)) / cols);
+			int btnWidth = Math.max(HeroBtn.MIN_WIDTH, Math.min(HeroBtn.MIN_WIDTH + 15, maxBtnWidth));
 			int btnHeight = HeroBtn.HEIGHT;
 			if (uiHeight >= 180){
 				btnHeight += 6;
 			}
 
-			int cols = (int)Math.ceil(heroBtns.size()/2f);
-			float curX = insets.left + (leftArea - btnWidth * cols + (cols-1))/2f;
+			float rowWidth = btnWidth * cols + (cols - 1);
+			float curX = insets.left + (leftArea - rowWidth)/2f;
 			float curY = title.bottom() + uiSpacing;
 
 			int count = 0;
@@ -325,18 +331,28 @@ public class HeroSelectScene extends PixelScene {
 		} else {
 			background.visible = false;
 
+			int perRow = heroBtns.size() > 6 ? 4 : heroBtns.size();
+			portraitRows = (int) Math.ceil(heroBtns.size() / (float) perRow);
 			int btnWidth = HeroBtn.MIN_WIDTH;
 
-			float curX = insets.left + (w - btnWidth * heroBtns.size()) / 2f;
+			float curX = insets.left + (w - btnWidth * perRow) / 2f;
 			if (curX > 0) {
-				btnWidth += Math.min(curX / (heroBtns.size() / 2f), 15);
-				curX = insets.left + (w - btnWidth * heroBtns.size()) / 2f;
+				btnWidth += Math.min(curX / (perRow / 2f), 15);
+				curX = insets.left + (w - btnWidth * perRow) / 2f;
 			}
-			float curY = insets.top + h - HeroBtn.HEIGHT + 3;
+			float rowStartX = curX;
+			float curY = insets.top + h - HeroBtn.HEIGHT * portraitRows + 3;
 
+			int idx = 0;
 			for (StyledButton button : heroBtns) {
-				button.setRect(curX, curY, btnWidth, HeroBtn.HEIGHT + insets.bottom);
+				float rowH = (idx / perRow == portraitRows - 1) ? (HeroBtn.HEIGHT + insets.bottom) : HeroBtn.HEIGHT;
+				button.setRect(curX, curY, btnWidth, rowH);
 				curX += btnWidth;
+				idx++;
+				if (idx % perRow == 0) {
+					curX = rowStartX;
+					curY += HeroBtn.HEIGHT;
+				}
 			}
 
 			//add a darkening bar along bottom
@@ -345,13 +361,13 @@ public class HeroSelectScene extends PixelScene {
 				bar.y = h + insets.top;
 				add(bar);
 
-				PointerArea blocker = new PointerArea(0, Camera.main.width - insets.bottom, Camera.main.width, insets.bottom);
+				PointerArea blocker = new PointerArea(0, Camera.main.height - insets.bottom, Camera.main.width, insets.bottom);
 				add(blocker);
 			}
 
-			title.setPos(insets.left + (w - title.width()) / 2f, insets.top + (h - HeroBtn.HEIGHT - title.height() - 4));
+			title.setPos(insets.left + (w - title.width()) / 2f, insets.top + (h - HeroBtn.HEIGHT * portraitRows - title.height() - 6));
 
-			btnOptions.setRect(heroBtns.get(0).left() + 16, Camera.main.height-HeroBtn.HEIGHT-16, 20, 21);
+			btnOptions.setRect(heroBtns.get(0).left() + 16, Camera.main.height - insets.bottom - HeroBtn.HEIGHT * portraitRows - 18, 20, 21);
 			optionsPane.setPos(heroBtns.get(0).left(), 0);
 		}
 
@@ -359,7 +375,7 @@ public class HeroSelectScene extends PixelScene {
 		int ofs = PixelScene.landscape() ? 0 : 4;
 		btnExit.setPos( Camera.main.width - btnExit.width() - ofs, ofs );
 		add( btnExit );
-		btnExit.visible = btnExit.active = !SPDSettings.intro();
+		btnExit.visible = btnExit.active = true;
 
 		PointerArea fadeResetter = new PointerArea(0, 0, Camera.main.width, Camera.main.height){
 			@Override
@@ -463,7 +479,7 @@ public class HeroSelectScene extends PixelScene {
 			startBtn.text(Messages.titleCase(cl.title()));
 			startBtn.setSize(startBtn.reqWidth() + 8, 21);
 
-			startBtn.setPos((Camera.main.width - startBtn.width())/2f, (Camera.main.height - insets.bottom - HeroBtn.HEIGHT + 2 - startBtn.height()));
+			startBtn.setPos((Camera.main.width - startBtn.width())/2f, (Camera.main.height - insets.bottom - HeroBtn.HEIGHT * portraitRows - 2 - startBtn.height()));
 			PixelScene.align(startBtn);
 
 			infoButton.visible = infoButton.active = true;
@@ -487,7 +503,7 @@ public class HeroSelectScene extends PixelScene {
 		if (SPDSettings.intro() && Rankings.INSTANCE.totalNumber > 0){
 			SPDSettings.intro(false);
 		}
-		btnExit.visible = btnExit.active = !SPDSettings.intro();
+		btnExit.visible = btnExit.active = true;
 		//do not fade when a window is open
 		for (Object v : members){
 			if (v instanceof Window) resetFade();
@@ -597,7 +613,71 @@ public class HeroSelectScene extends PixelScene {
 			super.onClick();
 
 			if( !cl.isUnlocked() ){
-				ShatteredPixelDungeon.scene().addToFront( new WndMessage(cl.unlockMsg()));
+				if (cl == HeroClass.BLOODBINDER) {
+					String price = Billing.getFormattedPrice(ProductSku.CLASS_BLOODBINDER);
+					boolean pending = Billing.isPending(ProductSku.CLASS_BLOODBINDER);
+					String msg = cl.shortDesc() + "\n\n"
+							+ (pending
+							? "Your Google Play purchase is currently _Pending_. The Bloodbinder will unlock automatically once payment clears."
+							: "Unlock _The Bloodbinder_ expansion class (Ritual Athame, Sanguine Grimoire, Hemomancer & Reaper subclasses, and 3 armor abilities) via Google Play Billing.");
+					ShatteredPixelDungeon.scene().addToFront(new WndOptions(
+							Icons.get(Icons.GOLD),
+							"The Bloodbinder Expansion",
+							msg,
+							pending ? "Purchase Pending" : ("Unlock for " + price),
+							"Restore Purchases",
+							"Close"
+					) {
+						@Override
+						protected void onSelect(int index) {
+							if (index == 0 && !pending) {
+								if (!Billing.isAvailable()) {
+									ShatteredPixelDungeon.scene().addToFront(new WndMessage(
+											"An internet connection to Google Play is required to purchase or restore The Bloodbinder expansion pack."));
+									return;
+								}
+								Billing.launchPurchase(ProductSku.CLASS_BLOODBINDER, new BillingService.PurchaseCallback() {
+									@Override
+									public void onSuccess(ProductSku sku) {
+										Game.runOnRenderThread(() -> {
+											ShatteredPixelDungeon.seamlessResetScene();
+										});
+									}
+
+									@Override
+									public void onPending(ProductSku sku) {
+										Game.runOnRenderThread(() -> ShatteredPixelDungeon.scene().addToFront(
+												new WndMessage("Purchase pending! The Bloodbinder will unlock as soon as Google Play confirms payment.")));
+									}
+
+									@Override
+									public void onError(int code, String message) {
+										if (code != BillingService.ERROR_USER_CANCELED) {
+											Game.runOnRenderThread(() -> ShatteredPixelDungeon.scene().addToFront(
+													new WndMessage(message != null ? message : "Unable to reach Google Play. Check your connection and try again.")));
+										}
+									}
+								});
+							} else if (index == 1) {
+								if (!Billing.isAvailable()) {
+									ShatteredPixelDungeon.scene().addToFront(new WndMessage(
+											"Connect to the internet to restore your Google Play purchases."));
+									return;
+								}
+								Billing.restorePurchases(() -> Game.runOnRenderThread(() -> {
+									if (HeroClass.BLOODBINDER.isUnlocked()) {
+										ShatteredPixelDungeon.seamlessResetScene();
+									} else {
+										ShatteredPixelDungeon.scene().addToFront(new WndMessage(
+												"No existing Bloodbinder entitlement found on this Google Play account."));
+									}
+								}));
+							}
+						}
+					});
+				} else {
+					ShatteredPixelDungeon.scene().addToFront( new WndMessage(cl.unlockMsg()));
+				}
 			} else if (GamesInProgress.selectedClass == cl) {
 				Window w = new WndHeroInfo(cl);
 				if (landscape()){

@@ -26,6 +26,8 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.HeroDisguise;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.sanctuary.SanctuaryProfile;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.theme.ThemeManager;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.watabou.gltextures.SmartTexture;
 import com.watabou.gltextures.TextureCache;
@@ -61,6 +63,17 @@ public class HeroSprite extends CharSprite {
 			idle();
 		else
 			die();
+
+		applyEquippedGothicSkin();
+	}
+
+	public void applyEquippedGothicSkin() {
+		if (Dungeon.hero != null && ThemeManager.isCursedOrderSkinOwned()
+				&& "cursed_order".equals(SanctuaryProfile.get().getEquippedSkin(Dungeon.hero.heroClass))) {
+			hardlight(0.88f, 0.72f, 0.96f);
+		} else {
+			resetColor();
+		}
 	}
 
 	public void disguise(HeroClass cls){

@@ -156,14 +156,10 @@ public class WelcomeScene extends PixelScene {
 					}
 
 					SPDSettings.version(ShatteredPixelDungeon.versionCode);
+					SPDSettings.intro(false);
 					GamesInProgress.selectedClass = null;
 					GamesInProgress.curSlot = GamesInProgress.firstEmpty();
-					if (GamesInProgress.curSlot == -1 || Rankings.INSTANCE.totalNumber > 0){
-						SPDSettings.intro(false);
-						ShatteredPixelDungeon.switchScene(TitleScene.class);
-					} else {
-						ShatteredPixelDungeon.switchScene(HeroSelectScene.class);
-					}
+					ShatteredPixelDungeon.switchScene(TitleScene.class);
 				} else {
 					updateVersion(previousVersion);
 					ShatteredPixelDungeon.switchScene(TitleScene.class);
@@ -234,10 +230,6 @@ public class WelcomeScene extends PixelScene {
 					//do nothing, must press the okay button
 				}
 			});
-		}
-
-		if (SPDSettings.language() == Languages.ARABIC){
-			addToFront(new WndSettings.WndArabicWarn());
 		}
 	}
 

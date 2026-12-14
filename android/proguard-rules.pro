@@ -30,3 +30,11 @@
 -keepclassmembers class com.badlogic.gdx.backends.android.AndroidInput* {
     <init>(com.badlogic.gdx.Application, android.content.Context, java.lang.Object, com.badlogic.gdx.backends.android.AndroidApplicationConfiguration);
 }
+
+# Grimdescent gameplay, sanctuary, corruption, theme, and billing classes (reflection & Bundle serialization)
+-keep class com.shatteredpixel.shatteredpixeldungeon.grimdescent.** { *; }
+-keep class com.shatteredpixel.shatteredpixeldungeon.services.billing.** { *; }
+
+# Google Play Billing Library v7+ (Apache 2.0)
+-keep class com.android.billingclient.** { *; }
+-dontwarn com.android.billingclient.**

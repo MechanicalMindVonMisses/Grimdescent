@@ -64,30 +64,44 @@ public class AboutScene extends PixelScene {
 		Component content = list.content();
 		content.clear();
 
-		//*** Shattered Pixel Dungeon Credits ***
+		//*** Grimdescent Credits ***
+
+		final int GRIM_COLOR = 0xC8A96A;
+		CreditsBlock grim = new CreditsBlock(true, GRIM_COLOR,
+				"Grimdescent",
+				Icons.TALENT.get(),
+				"Developed by: _MechanicalMindVonMisses_\nDark Gothic Roguelike (GPLv3 Open Source)\nCustom Gothic UI, Corruption, Sanctuary, Plaguebearer & Bloodbinder",
+				"github.com/MechanicalMindVonMisses/Grimdescent",
+				"https://github.com/MechanicalMindVonMisses/Grimdescent");
+		grim.setRect((w - colWidth)/2f, insets.top + 6, colWidth, 0);
+		content.add(grim);
+
+		addLine(grim.bottom() + 4, content);
+
+		//*** Shattered Pixel Dungeon Credits (GPLv3 Upstream) ***
 
 		CreditsBlock shpx = new CreditsBlock(true, Window.SHPX_COLOR,
 				"Shattered Pixel Dungeon",
 				Icons.SHPX.get(),
-				"Developed by: _Evan Debenham_\nBased on Pixel Dungeon's open source",
-				"ShatteredPixel.com",
-				"https://ShatteredPixel.com");
+				"Upstream Engine by: _Evan Debenham_\nLicensed under GNU GPLv3\nBased on Pixel Dungeon's open source",
+				null,
+				null);
 		if (landscape()){
-			shpx.setRect((w - fullWidth)/2f - 6, insets.top + 26, 120, 0);
+			shpx.setRect((w - fullWidth)/2f - 6, grim.bottom() + 10, 120, 0);
 		} else {
-			shpx.setRect((w - fullWidth)/2f, insets.top + 6, 120, 0);
+			shpx.setRect((w - fullWidth)/2f, grim.bottom() + 10, 120, 0);
 		}
 		content.add(shpx);
 
 		CreditsBlock aleks = new CreditsBlock(false, Window.SHPX_COLOR,
-				"Splash & Dungeon Art:",
+				"Upstream Splash & Art:",
 				Icons.ALEKS.get(),
 				"Aleksandar Komitov",
 				"alekskomitov.com",
 				"https://www.alekskomitov.com/");
 		aleks.setSize(colWidth/2f, 0);
 		if (landscape()){
-			aleks.setPos(shpx.right(), insets.top+6);
+			aleks.setPos(shpx.right(), grim.bottom() + 10);
 		} else {
 			aleks.setPos(w/2f - colWidth/2f, shpx.bottom()+6);
 		}
@@ -170,7 +184,7 @@ public class AboutScene extends PixelScene {
 				GDX_COLOR,
 				"libGDX",
 				Icons.LIBGDX.get(),
-				"ShatteredPD is powered by _libGDX_!",
+				"Grimdescent is powered by _libGDX_!",
 				"libgdx.com",
 				"https://libgdx.com/");
 		if (landscape()){
@@ -205,21 +219,21 @@ public class AboutScene extends PixelScene {
 		purigro.setRect(arcnor.right()+2, arcnor.top(), colWidth/2f, 0);
 		content.add(purigro);
 
-		//*** Transifex Credits ***
+		//*** License & Original Assets Credits ***
 
-		CreditsBlock transifex = new CreditsBlock(true,
-				Window.TITLE_COLOR,
+		CreditsBlock license = new CreditsBlock(true,
+				GRIM_COLOR,
+				"GNU GPLv3 & Original Assets",
 				null,
-				null,
-				"ShatteredPD is community-translated via _Transifex_! Thank you so much to all of Shattered's volunteer translators!",
-				"transifex.com/shattered-pixel/...",
-				"https://explore.transifex.com/shattered-pixel/shattered-pixel-dungeon/");
-		transifex.setRect((Camera.main.width - colWidth)/2f, purigro.bottom() + 12, colWidth, 0);
-		content.add(transifex);
+				"Grimdescent is free and open-source software licensed under _GNU GPLv3_. Original gothic UI chrome, icons, banners, hero/boss art, and synthesized gothic audio cues are released under GPLv3/CC0. See _CREDITS_ASSETS.md_ and _LICENSE.txt_ in the source repository.",
+				"View Source on GitHub",
+				"https://github.com/MechanicalMindVonMisses/Grimdescent");
+		license.setRect((Camera.main.width - colWidth)/2f, purigro.bottom() + 12, colWidth, 0);
+		content.add(license);
 
-		addLine(transifex.top() - 4, content);
+		addLine(license.top() - 4, content);
 
-		addLine(transifex.bottom() + 4, content);
+		addLine(license.bottom() + 4, content);
 
 		//*** Freesound Credits ***
 
@@ -227,7 +241,7 @@ public class AboutScene extends PixelScene {
 				Window.TITLE_COLOR,
 				null,
 				null,
-				"Shattered Pixel Dungeon uses the following sound samples from _freesound.org_:\n\n" +
+				"Grimdescent also retains the following upstream sound samples from _freesound.org_:\n\n" +
 
 				"Creative Commons Attribution License:\n" +
 				"_SFX ATTACK SWORD 001.wav_ by _JoelAudio_\n" +
@@ -251,7 +265,7 @@ public class AboutScene extends PixelScene {
 				"_Lemon,Squeeze,Squishy,Fruit.wav_ by _Filipe Chagas_",
 				"freesound.org",
 				"https://www.freesound.org");
-		freesound.setRect(transifex.left()-10, transifex.bottom() + 8, colWidth+20, 0);
+		freesound.setRect(license.left()-10, license.bottom() + 8, colWidth+20, 0);
 		content.add(freesound);
 
 		content.setSize( fullWidth, freesound.bottom()+10 + insets.bottom );

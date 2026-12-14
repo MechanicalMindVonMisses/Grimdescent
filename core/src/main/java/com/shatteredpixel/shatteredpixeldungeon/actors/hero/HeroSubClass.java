@@ -48,7 +48,13 @@ public enum HeroSubClass {
 	MONK(HeroIcon.MONK),
 
 	PRIEST(HeroIcon.PRIEST),
-	PALADIN(HeroIcon.PALADIN);
+	PALADIN(HeroIcon.PALADIN),
+
+	MIASMIST(HeroIcon.WARLOCK),
+	FLAGELLANT(HeroIcon.BERSERKER),
+
+	HEMOMANCER(HeroIcon.BATTLEMAGE),
+	REAPER(HeroIcon.ASSASSIN);
 
 	int icon;
 

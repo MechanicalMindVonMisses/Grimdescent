@@ -11,18 +11,18 @@ buildscript {
 allprojects {
 
     ext {
-        appName = 'Shattered Pixel Dungeon'
-        appPackageName = 'com.shatteredpixel.shatteredpixeldungeon'
+        appName = 'Grimdescent'
+        appPackageName = 'com.mechanicalmind.grimdescent'
 
-        //Full releases gets +2 on version code, needed for an F-Droid quirk
-        appVersionCode = 932
-        appVersionName = '4.0.3'
+        // Must stay >= 932 to avoid triggering Shattered legacy migrations
+        appVersionCode = 1000
+        appVersionName = '1.0.0'
 
         appJavaCompatibility = JavaVersion.VERSION_11
 
-        appAndroidCompileSDK = 37   //Android 16
-        appAndroidMinSDK = 21       //Android 5.0
-        appAndroidTargetSDK = 37    //Android 16
+        appAndroidCompileSDK = 37   //Android 17
+        appAndroidMinSDK = 23       //Android 6.0 (required by Play Billing 8.3.0)
+        appAndroidTargetSDK = 37    //Android 17
 
         gdxVersion = '1.14.2'
         gdxControllersVersion = '2.2.4'

@@ -37,6 +37,11 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mimic;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Statue;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Ghost;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.corruption.DarkAltar;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.corruption.SanctifiedShrine;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.corruption.TonicOfClarity;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.sanctuary.GothicRelicItem;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.sanctuary.SanctuaryManager;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
@@ -307,6 +312,25 @@ public abstract class RegularLevel extends Level {
 						spawning.remove(mob);
 					}
 				}
+			}
+		}
+
+		// Grimdescent: Guarantee at least 1 Dark Altar (floor % 5 == 2) and 1 Sanctified Shrine (floor % 5 == 4) per 5-floor region
+		int regionFloor = Dungeon.depth % 5;
+		if ((regionFloor == 2 || regionFloor == 4) && !stdRooms.isEmpty()) {
+			Mob shrine = (regionFloor == 2) ? new DarkAltar() : new SanctifiedShrine();
+			Room targetRoom = Random.element(stdRooms);
+			int tries = 30;
+			do {
+				shrine.pos = pointToCell(targetRoom.random());
+				tries--;
+			} while (tries >= 0 && (findMob(shrine.pos) != null
+					|| !passable[shrine.pos]
+					|| solid[shrine.pos]
+					|| shrine.pos == entrance()
+					|| shrine.pos == exit()));
+			if (tries >= 0) {
+				mobs.add(shrine);
 			}
 		}
 
@@ -585,6 +609,34 @@ public abstract class RegularLevel extends Level {
 					losBlocking[cell] = false;
 				}
 				drop( p, cell );
+			}
+		Random.popGenerator();
+
+		// Grimdescent: Spawn Tonic of Clarity once per region (floor % 5 == 3) and occasionally elsewhere
+		Random.pushGenerator( Random.Long() );
+			if (Dungeon.depth % 5 == 3 || Random.Int(6) == 0) {
+				int cell = randomDropCell();
+				if (cell != -1) {
+					if (map[cell] == Terrain.HIGH_GRASS || map[cell] == Terrain.FURROWED_GRASS) {
+						map[cell] = Terrain.GRASS;
+						losBlocking[cell] = false;
+					}
+					drop( new TonicOfClarity(), cell );
+				}
+			}
+			// Spawn unlocked Sanctuary Gothic Relics into dungeon loot pools
+			if (Dungeon.depth % 4 == 2 || Random.Int(7) == 0) {
+				GothicRelicItem relic = SanctuaryManager.rollUnlockedRelicDrop();
+				if (relic != null) {
+					int cell = randomDropCell();
+					if (cell != -1) {
+						if (map[cell] == Terrain.HIGH_GRASS || map[cell] == Terrain.FURROWED_GRASS) {
+							map[cell] = Terrain.GRASS;
+							losBlocking[cell] = false;
+						}
+						drop( relic, cell );
+					}
+				}
 			}
 		Random.popGenerator();
 

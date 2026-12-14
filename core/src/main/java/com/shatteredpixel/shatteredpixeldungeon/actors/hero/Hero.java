@@ -177,6 +177,10 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.StatusPane;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndHero;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.classes.BlightVial;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.classes.SanguineGrimoire;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.corruption.Corruption;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.corruption.CorruptionState;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndResurrect;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndTradeItem;
 import com.watabou.noosa.Game;
@@ -215,6 +219,7 @@ public class Hero extends Char {
 	public ArmorAbility armorAbility = null;
 	public ArrayList<LinkedHashMap<Talent, Integer>> talents = new ArrayList<>();
 	public LinkedHashMap<Talent, Talent> metamorphedTalents = new LinkedHashMap<>();
+	public CorruptionState corruptionState = new CorruptionState();
 	
 	private int attackSkill = 10;
 	private int defenseSkill = 5;
@@ -325,6 +330,11 @@ public class Hero extends Char {
 		
 		bundle.put( HTBOOST, HTBoost );
 
+		Bundle corruptionBundle = new Bundle();
+		if (corruptionState == null) corruptionState = new CorruptionState();
+		corruptionState.storeInBundle( corruptionBundle );
+		bundle.put( "corruption", corruptionBundle );
+
 		belongings.storeInBundle( bundle );
 	}
 	
@@ -347,6 +357,11 @@ public class Hero extends Char {
 		defenseSkill = bundle.getInt( DEFENSE );
 		
 		STR = bundle.getInt( STRENGTH );
+
+		corruptionState = new CorruptionState();
+		if (bundle.contains( "corruption" )) {
+			corruptionState.restoreFromBundle( bundle.getBundle( "corruption" ) );
+		}
 
 		belongings.restoreFromBundle( bundle );
 	}
@@ -1544,6 +1559,32 @@ public class Hero extends Char {
 
 		damage = Talent.onAttackProc( this, enemy, damage );
 
+		// Grimdescent Corruption outgoing damage bonus & life-leech proc
+		if (corruptionState != null) {
+			float outMult = corruptionState.outgoingDamageMultiplier();
+			if (outMult > 1f) {
+				damage = Math.round(damage * outMult);
+			}
+			float leechChance = corruptionState.lifeLeechChance();
+			if (leechChance > 0f && damage > 0 && Random.Float() < leechChance && HP < HT) {
+				int heal = Math.max(1, Math.round(damage * 0.25f));
+				HP = Math.min(HT, HP + heal);
+				if (sprite != null) {
+					sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(heal), FloatingText.HEALING);
+				}
+			}
+		}
+
+		// Passive recharge for Plaguebearer Blight Vial and Bloodbinder Sanguine Grimoire in combat
+		BlightVial vial = belongings.getItem(BlightVial.class);
+		if (vial != null) {
+			vial.recharge(0.25f);
+		}
+		SanguineGrimoire grimoire = belongings.getItem(SanguineGrimoire.class);
+		if (grimoire != null) {
+			grimoire.recharge(0.25f);
+		}
+
 		if (wep != null) {
 			damage = wep.proc( this, enemy, damage );
 		} else {
@@ -1681,6 +1722,20 @@ public class Hero extends Char {
 		if (buff(Talent.WarriorFoodImmunity.class) != null){
 			if (pointsInTalent(Talent.IRON_STOMACH) == 1)       damage /= 4f;
 			else if (pointsInTalent(Talent.IRON_STOMACH) == 2)  damage = 0;
+		}
+
+		// Grimdescent Corruption incoming damage amplification & eldritch enemy corruption buildup
+		if (corruptionState != null && !(src instanceof Hunger)) {
+			float inMult = corruptionState.incomingDamageMultiplier();
+			if (inMult > 1f) {
+				damage *= inMult;
+			}
+		}
+		if (src instanceof Char && ((Char) src).alignment == Alignment.ENEMY) {
+			Char attacker = (Char) src;
+			if (Char.hasProp(attacker, Property.UNDEAD) || Char.hasProp(attacker, Property.DEMONIC) || Char.hasProp(attacker, Property.BOSS)) {
+				Corruption.add(this, 2);
+			}
 		}
 
 		dmg = Math.round(damage);

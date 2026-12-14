@@ -1,5 +1,11 @@
 # Built application files
 *.apk
+*.aab
+
+# Release signing secrets (never commit)
+*.jks
+*.keystore
+keystore.properties
 
 # Files for the Dalvik VM
 *.dex
@@ -18,3 +24,8 @@ local.properties
 #intellij project files
 *.iml
 *.idea
+
+# Local developer handoff & AI planning state (keep local, do not publish)
+CONTEXT.md
+.atlas-ai/
+.taskmaster/

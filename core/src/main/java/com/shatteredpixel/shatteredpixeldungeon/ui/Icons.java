@@ -479,6 +479,10 @@ public enum Icons {
 				return new ItemSprite(ItemSpriteSheet.RAPIER);
 			case CLERIC:
 				return new ItemSprite(ItemSpriteSheet.ARTIFACT_TOME);
+			case PLAGUEBEARER:
+				return new ItemSprite(ItemSpriteSheet.POTION_JADE);
+			case BLOODBINDER:
+				return new ItemSprite(ItemSpriteSheet.ASSASSINS_BLADE);
 			default:
 				return null;
 		}

@@ -61,9 +61,8 @@ public class v0_8_X_Changes {
 				"I'm hoping this change will reduce the amount that these two item types compete with each other, and also opens up some interesting new build possibilities!"));
 
 		changes.addButton(new ChangeButton( ChangeIcons.V082_NEWS, "Ingame News Feed",
-				"_A news feed has been added to the game's main menu!_\n\n" +
-				"This feed pulls in blog posts from ShatteredPixel.com, and displays then within the game. It will also notify players when new posts are available.\n\n" +
-				"I've wanted to improve my communication with the game's playerbase for quite a while, and this is a huge step in that direction."));
+				"_A news feed was added in upstream v0.8.2._\n\n" +
+				"Grimdescent disables external upstream news feeds in release builds for clean offline play."));
 
 		changes.addButton(new ChangeButton( ChangeIcons.V061_RING_TOPAZ, "Ring of Energy",
 				"With the changes to equipment slots, I've taken the opportunity to buff and expand the _Ring of Energy_ a bit:\n\n" +

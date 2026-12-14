@@ -91,6 +91,8 @@ public abstract class RemainsItem extends Item {
 			case DUELIST:
 				return new BrokenHilt();
 			case CLERIC:
+			case PLAGUEBEARER:
+			case BLOODBINDER:
 				return new TornPage();
 		}
 	}

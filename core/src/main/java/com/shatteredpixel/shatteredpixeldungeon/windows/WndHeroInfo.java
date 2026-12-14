@@ -76,6 +76,12 @@ public class WndHeroInfo extends WndTabbed {
 			case CLERIC:
 				tabIcon = new ItemSprite(ItemSpriteSheet.ARTIFACT_TOME, null);
 				break;
+			case PLAGUEBEARER:
+				tabIcon = new ItemSprite(ItemSpriteSheet.POTION_JADE, null);
+				break;
+			case BLOODBINDER:
+				tabIcon = new ItemSprite(ItemSpriteSheet.ASSASSINS_BLADE, null);
+				break;
 		}
 
 		int finalHeight = MIN_HEIGHT;
@@ -185,26 +191,32 @@ public class WndHeroInfo extends WndTabbed {
 					break;
 				case ROGUE:
 					icons = new Image[]{ new ItemSprite(ItemSpriteSheet.ARTIFACT_CLOAK),
-							Icons.get(Icons.STAIRS),
 							new ItemSprite(ItemSpriteSheet.DAGGER),
 							new ItemSprite(ItemSpriteSheet.SCROLL_ISAZ)};
 					break;
 				case HUNTRESS:
 					icons = new Image[]{ new ItemSprite(ItemSpriteSheet.SPIRIT_BOW),
-							Icons.GRASS.get(),
 							new ItemSprite(ItemSpriteSheet.GLOVES),
 							new ItemSprite(ItemSpriteSheet.SCROLL_ISAZ)};
 					break;
 				case DUELIST:
 					icons = new Image[]{ new ItemSprite(ItemSpriteSheet.RAPIER),
-							new ItemSprite(ItemSpriteSheet.WAR_HAMMER),
 							new ItemSprite(ItemSpriteSheet.THROWING_SPIKE),
 							new ItemSprite(ItemSpriteSheet.SCROLL_ISAZ)};
 					break;
 				case CLERIC:
 					icons = new Image[]{ new ItemSprite(ItemSpriteSheet.ARTIFACT_TOME),
-							Icons.TALENT.get(),
 							new ItemSprite(ItemSpriteSheet.CUDGEL),
+							new ItemSprite(ItemSpriteSheet.SCROLL_ISAZ)};
+					break;
+				case PLAGUEBEARER:
+					icons = new Image[]{ new ItemSprite(ItemSpriteSheet.POTION_JADE),
+							new ItemSprite(ItemSpriteSheet.FLAIL),
+							new ItemSprite(ItemSpriteSheet.SCROLL_ISAZ)};
+					break;
+				case BLOODBINDER:
+					icons = new Image[]{ new ItemSprite(ItemSpriteSheet.ARTIFACT_SPELLBOOK),
+							new ItemSprite(ItemSpriteSheet.ASSASSINS_BLADE),
 							new ItemSprite(ItemSpriteSheet.SCROLL_ISAZ)};
 					break;
 			}

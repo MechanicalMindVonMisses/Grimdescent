@@ -1,0 +1,17 @@
+apply plugin: 'com.android.library'
+
+android {
+    namespace 'com.mechanicalmind.grimdescent.services.billing.play'
+    compileSdk appAndroidCompileSDK
+    compileOptions.sourceCompatibility = compileOptions.targetCompatibility = appJavaCompatibility
+
+    defaultConfig {
+        minSdkVersion appAndroidMinSDK
+    }
+}
+
+dependencies {
+    implementation project(':SPD-classes')
+    api project(':services:billing')
+    implementation 'com.android.billingclient:billing:8.3.0'
+}

@@ -112,13 +112,10 @@ public enum Rankings {
 		rec.heroClass	= Dungeon.hero.heroClass;
 		rec.armorTier	= Dungeon.hero.tier();
 		rec.herolevel	= Dungeon.hero.lvl;
-		if (Statistics.highestAscent == 0){
-			rec.depth = Statistics.deepestFloor;
-			rec.ascending = false;
-		} else {
-			rec.depth = Statistics.highestAscent;
-			rec.ascending = true;
-		}
+		rec.depth = Statistics.highestAscent == 0 ? Statistics.deepestFloor : Statistics.highestAscent;
+		rec.ascending = Statistics.highestAscent != 0;
+		rec.finalCorruption = Dungeon.hero != null && Dungeon.hero.corruptionState != null
+				? Dungeon.hero.corruptionState.getValue() : 0;
 		rec.score       = calculateScore();
 		rec.customSeed  = Dungeon.customSeedText;
 		rec.daily       = Dungeon.daily;
@@ -499,6 +496,7 @@ public enum Rankings {
 
 		private static final String DATE    = "date";
 		private static final String VERSION = "version";
+		private static final String FINAL_CORRUPTION = "final_corruption";
 
 		public Class cause;
 		public boolean win;
@@ -520,6 +518,7 @@ public enum Rankings {
 
 		public String date;
 		public String version;
+		public int finalCorruption;
 
 		public String desc(){
 			if (win){
@@ -528,6 +527,8 @@ public enum Rankings {
 				} else {
 					return Messages.get(this, "won");
 				}
+			} else if (finalCorruption >= 100) {
+				return "Consumed by the Abyss at 100 Corruption";
 			} else if (cause == null) {
 				return Messages.get(this, "something");
 			} else {
@@ -569,6 +570,7 @@ public enum Rankings {
 
 			if (bundle.contains(DATA))  gameData = bundle.getBundle(DATA);
 			if (bundle.contains(ID))   gameID = bundle.getString(ID);
+			finalCorruption = bundle.getInt(FINAL_CORRUPTION);
 			
 			if (gameID == null) gameID = UUID.randomUUID().toString();
 
@@ -595,6 +597,7 @@ public enum Rankings {
 
 			if (gameData != null) bundle.put( DATA, gameData );
 			bundle.put( ID, gameID );
+			bundle.put( FINAL_CORRUPTION, finalCorruption );
 		}
 	}
 

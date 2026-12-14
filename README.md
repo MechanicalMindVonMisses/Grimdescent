@@ -1,45 +1,37 @@
-# Shattered Pixel Dungeon
+# Grimdescent
 
-[Shattered Pixel Dungeon](https://shatteredpixel.com/shatteredpd/) is an open-source traditional roguelike dungeon crawler with randomized levels and enemies, and hundreds of items to collect and use. It's based on the [source code of Pixel Dungeon](https://github.com/00-Evan/pixel-dungeon-gradle), by [Watabou](https://watabou.itch.io/).
+**Grimdescent** is an original, open-source **Dark Gothic / Eldritch Fantasy** turn-based roguelike for Android and Desktop, built upon the GPLv3 Shattered Pixel Dungeon v4.0.3 engine.
 
-Shattered Pixel Dungeon currently compiles for Android, iOS, and Desktop platforms. You can find official releases of the game on:
+## Highlights
 
-[![Get it on Google Play](https://shatteredpixel.com/assets/images/badges/gplay.png)](https://play.google.com/store/apps/details?id=com.shatteredpixel.shatteredpixeldungeon)
-[![Download on the App Store](https://shatteredpixel.com/assets/images/badges/appstore.png)](https://apps.apple.com/app/shattered-pixel-dungeon/id1563121109)
-[![Steam](https://shatteredpixel.com/assets/images/badges/steam.png)](https://store.steampowered.com/app/1769170/Shattered_Pixel_Dungeon/)<br>
-[![GOG.com](https://shatteredpixel.com/assets/images/badges/gog.png)](https://www.gog.com/game/shattered_pixel_dungeon)
-[![Itch.io](https://shatteredpixel.com/assets/images/badges/itch.png)](https://shattered-pixel.itch.io/shattered-pixel-dungeon)
-[![Github Releases](https://shatteredpixel.com/assets/images/badges/github.png)](https://github.com/00-Evan/shattered-pixel-dungeon/releases)
+- **Corruption & Sanity Engine (0–100):** Four tactical tiers (*Lucid*, *Tainted*, *Afflicted*, *Abyss-Touched*) trading vision, incoming damage, hallucinations, and *Abyss Stalker* ambushes for escalating melee/eldritch power and life-leech. Manage Corruption with *Dark Altars*, *Sanctified Shrines*, and *Tonics of Clarity*.
+- **The Sanctuary Hub:** Between-run persistent meta-progression (`sanctuary.dat`) awarding deterministic **Soul Shards** to unlock 8 Gothic Relics, 4 balanced side-grade *Altar Blessings*, 4 *Dark Contracts* (+25% to +100% Soul Shard multiplier), and a *Cosmetic Shrine*.
+- **8 Gothic Hero Classes:** All 6 core archetypes reimagined in gothic lore plus two original classes:
+  - **The Plaguebearer** (free unlock on Depth 5 boss kill) — *Censer Flail*, *Blight Vial*, *Miasmist* & *Flagellant* subclasses, 3 armor abilities.
+  - **The Bloodbinder** (expansion pack via Google Play Billing) — *Ritual Athame*, *Sanguine Grimoire*, *Hemomancer* & *Reaper* subclasses, 3 armor abilities.
+- **Modular Ethical Billing (`:services:billing`):** Clean Apache-2.0 Google Play Billing Library v7.1.1 integration for Android release builds + deterministic `debugBilling` mock for Desktop/debug iteration. Zero ad SDKs, zero pay-to-win.
+- **Dark Gothic Art, UI Themes & Audio:** Original adaptive icons, "GRIMDESCENT" title banner, 4 gothic UI chrome themes (*Cathedral Stone*, *Bloodmoon*, *Ossuary*, *Abyssal*), gothic hero/boss reskins, biome palettes, and original CC0 dark-cathedral music.
 
-- If you like this game, please consider [supporting me on Patreon](https://www.patreon.com/ShatteredPixel)!
-- There is an official blog for this project at [ShatteredPixel.com](https://www.shatteredpixel.com/blog/).
-- The game also has a translation project hosted on [Transifex](https://explore.transifex.com/shattered-pixel/shattered-pixel-dungeon/).
+## Building & Testing
 
-## Notes for Developers:
+```bash
+# Run unit tests (CorruptionState, SanctuaryProfile, Billing/EntitlementCache, HeroClasses)
+./gradlew :core:test
 
-(Last Updated November 2026)
+# Run Desktop build (with debugBilling stub)
+./gradlew :desktop:debug
 
-### Contributing
+# Build Android debug APK
+./gradlew :android:assembleDebug
 
-Thank you for the interest, but **this repository does not accept pull requests!** The code here is provided in hopes that others may find it useful for their own projects, not to allow community contribution. 
+# Build Android release App Bundle (.aab)
+./gradlew :android:bundleRelease
+```
 
-Issue reports of all kinds (bug reports, feature requests, etc.) are welcome.
+To sign release `.aab` builds, create a gitignored `keystore.properties` in the project root with `storeFile`, `storePassword`, `keyAlias`, and `keyPassword`.
 
-### Use of Generative AI
+## License & Attribution
 
-Shattered Pixel Dungeon is made by humans (me, I'm the human), for humans. Generative AI in its current form is privately owned technology built on mass-theft, which is actively attempting to replace the very people it has stolen from. **This project does not use genAI/LLMs in ANY way.**
+Grimdescent is free software licensed under the **GNU General Public License v3.0 (GPLv3)** — see [LICENSE.txt](LICENSE.txt) and [CREDITS_ASSETS.md](CREDITS_ASSETS.md).
 
-If you are considering using genAI when making your own Pixel Dungeon version, **DON'T**. If you do use AI, do not message me asking for help, advice, permission, etc. I don't want anything to do with you.
-
-### Documentation
-
-If you'd like to work with the code, you can find the following guides in `/docs`:
-- [Quick Setup (desktop only)](docs/quick-setup.md)
-- [Getting Started](docs/getting-started.md)
-  - [Compiling for Android](docs/compiling-for-android.md)
-  - [Compiling for Desktop Platforms](docs/compiling-for-desktop.md)
-  - [Compiling for iOS](docs/compiling-for-ios.md)
-- [Recommended changes for making your own version](docs/recommended-changes.md)
-  - **This section has important details If you plan to distribute your PD version on storefronts like Google Play!**
-
-Please also feel free to message me if you'd like any help/advice working with the code, or have suggestions for other things you'd like to see explained here! I am actively trying to make Shattered's codebase easier for humans (not AI) to work with, and so I hope to expand these docs soon.
+Based on **Shattered Pixel Dungeon** by Evan Debenham and **Pixel Dungeon** by Oleg Dolya (Watabou), both licensed under GNU GPLv3.
