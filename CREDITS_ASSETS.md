@@ -20,4 +20,4 @@ Author: **MechanicalMindVonMisses** (2026)
 - **Pixel Dungeon** — Copyright (C) 2012–2015 Oleg Dolya / Watabou (GNU GPLv3).
 - **Upstream Art & Audio Contributors** — Aleksandar Komitov, Lumine Haaristo, PumpkinVolt, Celesti, Alastair Braun, Cube Code (retained upstream sprites, dungeon tracks, and sound effects under GPLv3 / CC-BY / CC0 as credited in `AboutScene.java`).
 - **libGDX** — Apache License 2.0 (GPLv3-compatible).
-- **Google Play Billing Library (`com.android.billingclient:billing:8.3.0`)** — Apache License 2.0 (GPLv3-compatible). Zero proprietary ad SDKs are included.
+- **Google Play Billing Library (`com.android.billingclient:billing:8.3.0`)** — Apache License 2.0 (GPLv3-compatible), present in optional `:services:billing:playBilling` module (disabled in v1.0.0 Free Edition via `:services:billing:noBilling`). Zero proprietary ad SDKs are included.

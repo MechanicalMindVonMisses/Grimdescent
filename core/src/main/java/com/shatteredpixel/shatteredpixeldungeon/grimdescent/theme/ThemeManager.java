@@ -30,7 +30,7 @@ import com.shatteredpixel.shatteredpixeldungeon.services.billing.ProductSku;
 public class ThemeManager {
 
 	public static boolean isThemeUnlocked(UITheme theme) {
-		if (theme == null || theme.requiredSku == null) return true;
+		if (theme == null || theme.requiredSku == null || !Billing.supportsBilling()) return true;
 		return Billing.isOwned(theme.requiredSku) || Billing.isOwned(ProductSku.THEME_BUNDLE_ALL);
 	}
 
@@ -69,18 +69,19 @@ public class ThemeManager {
 	}
 
 	public static boolean isCursedOrderSkinOwned() {
-		return Billing.isOwned(ProductSku.SKINS_CURSED_ORDER);
+		return !Billing.supportsBilling() || Billing.isOwned(ProductSku.SKINS_CURSED_ORDER);
 	}
 
 	public static int activeSupporterFrameColor() {
 		String frame = SanctuaryProfile.get().equippedFrameId;
-		if ("supporter_archon".equals(frame) && Billing.isOwned(ProductSku.SUPPORTER_ARCHON)) {
+		boolean freeMode = !Billing.supportsBilling();
+		if ("supporter_archon".equals(frame) && (freeMode || Billing.isOwned(ProductSku.SUPPORTER_ARCHON))) {
 			return 0xFF9E7BFF;
 		}
-		if ("supporter_inquisitor".equals(frame) && Billing.isOwned(ProductSku.SUPPORTER_INQUISITOR)) {
+		if ("supporter_inquisitor".equals(frame) && (freeMode || Billing.isOwned(ProductSku.SUPPORTER_INQUISITOR))) {
 			return 0xFFD9383A;
 		}
-		if ("supporter_acolyte".equals(frame) && Billing.isOwned(ProductSku.SUPPORTER_ACOLYTE)) {
+		if ("supporter_acolyte".equals(frame) && (freeMode || Billing.isOwned(ProductSku.SUPPORTER_ACOLYTE))) {
 			return 0xFFC8A96A;
 		}
 		return 0x00000000;

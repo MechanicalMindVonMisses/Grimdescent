@@ -126,5 +126,5 @@ dependencies {
 
     implementation project(':services:updates:debugUpdates')
     implementation project(':services:news:debugNews')
-    implementation project(':services:billing:debugBilling')
+    implementation project(':services:billing:noBilling')
 }

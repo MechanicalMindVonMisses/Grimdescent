@@ -64,6 +64,11 @@ public class StoreScene extends PixelScene {
 	public void create() {
 		super.create();
 
+		if (!Billing.supportsBilling()) {
+			ShatteredPixelDungeon.switchNoFade(SanctuaryScene.class);
+			return;
+		}
+
 		uiCamera.visible = false;
 
 		int w = Camera.main.width;

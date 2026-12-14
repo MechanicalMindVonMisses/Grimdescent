@@ -43,7 +43,8 @@ android {
             dependencies {
                 debugImplementation project(':services:updates:debugUpdates')
                 debugImplementation project(':services:news:debugNews')
-                debugImplementation project(':services:billing:debugBilling')
+                // Free Edition (zero real-money IAP). Switch to :services:billing:debugBilling when testing future IAPs.
+                debugImplementation project(':services:billing:noBilling')
             }
         }
         release {
@@ -62,7 +63,9 @@ android {
             dependencies {
                 releaseImplementation project(':services:updates:debugUpdates')
                 releaseImplementation project(':services:news:debugNews')
-                releaseImplementation project(':services:billing:playBilling')
+                // Free Edition (zero real-money IAP, zero BILLING permission).
+                // To re-enable Google Play Billing later, switch to project(':services:billing:playBilling').
+                releaseImplementation project(':services:billing:noBilling')
             }
         }
     }

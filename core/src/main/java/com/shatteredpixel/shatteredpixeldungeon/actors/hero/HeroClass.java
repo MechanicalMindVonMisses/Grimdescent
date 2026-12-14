@@ -394,9 +394,10 @@ public enum HeroClass {
 	}
 	
 	public boolean isUnlocked(){
-		// Bloodbinder is gated by Play Billing entitlement even outside badges
+		// Free Edition (billing disabled): Bloodbinder is unlocked for free.
+		// When Play Billing is enabled later, Bloodbinder requires its expansion entitlement.
 		if (this == BLOODBINDER) {
-			return Billing.isOwned(ProductSku.CLASS_BLOODBINDER);
+			return !Billing.supportsBilling() || Billing.isOwned(ProductSku.CLASS_BLOODBINDER);
 		}
 
 		//always unlock free classes on debug builds

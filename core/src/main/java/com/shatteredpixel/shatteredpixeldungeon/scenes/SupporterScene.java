@@ -25,16 +25,18 @@
 package com.shatteredpixel.shatteredpixeldungeon.scenes;
 
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.sanctuary.SanctuaryScene;
 import com.shatteredpixel.shatteredpixeldungeon.grimdescent.store.StoreScene;
+import com.shatteredpixel.shatteredpixeldungeon.services.billing.Billing;
 
 /**
- * Compatibility route forwarding directly to Grimdescent's StoreScene.
+ * Compatibility route forwarding to StoreScene when billing is enabled, or SanctuaryScene in Free Edition.
  */
 public class SupporterScene extends PixelScene {
 
 	@Override
 	public void create() {
 		super.create();
-		ShatteredPixelDungeon.switchNoFade(StoreScene.class);
+		ShatteredPixelDungeon.switchNoFade(Billing.supportsBilling() ? StoreScene.class : SanctuaryScene.class);
 	}
 }

@@ -13,6 +13,8 @@ import com.shatteredpixel.shatteredpixeldungeon.grimdescent.classes.SanguineGrim
 import com.shatteredpixel.shatteredpixeldungeon.grimdescent.corruption.AbyssStalker;
 import com.shatteredpixel.shatteredpixeldungeon.grimdescent.corruption.TonicOfClarity;
 import com.shatteredpixel.shatteredpixeldungeon.grimdescent.sanctuary.GothicRelicItem;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.theme.ThemeManager;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.theme.UITheme;
 import com.shatteredpixel.shatteredpixeldungeon.services.billing.Billing;
 import com.shatteredpixel.shatteredpixeldungeon.services.billing.DebugBilling;
 import com.shatteredpixel.shatteredpixeldungeon.services.billing.ProductSku;
@@ -55,13 +57,25 @@ public class HeroClassesIntegrationTest {
 	}
 
 	@Test
-	void bloodbinderRequiresBillingEntitlement() {
+	void bloodbinderRequiresBillingEntitlementWhenBillingEnabled() {
 		DebugBilling debug = new DebugBilling();
 		Billing.initialize(debug, "hero-test-salt");
 
+		assertTrue(Billing.supportsBilling());
 		assertFalse(HeroClass.BLOODBINDER.isUnlocked());
 		debug.seedOwned(ProductSku.CLASS_BLOODBINDER);
 		assertTrue(HeroClass.BLOODBINDER.isUnlocked());
+	}
+
+	@Test
+	void freeEditionUnlocksBloodbinderThemesAndSkinsWithoutBilling() {
+		Billing.initialize(null);
+		assertFalse(Billing.supportsBilling());
+		assertTrue(HeroClass.BLOODBINDER.isUnlocked());
+		assertTrue(ThemeManager.isCursedOrderSkinOwned());
+		for (UITheme theme : UITheme.values()) {
+			assertTrue(ThemeManager.isThemeUnlocked(theme), theme + " should be free when billing is disabled");
+		}
 	}
 
 	@Test

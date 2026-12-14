@@ -229,7 +229,9 @@ public class SanctuaryScene extends PixelScene {
 			}
 		} else {
 			y = addSectionNote(y, cw,
-					"Equip owned Gothic UI Themes, Cursed Order Hero Skins, and Supporter Portrait Frames.");
+					Billing.supportsBilling()
+							? "Equip owned Gothic UI Themes, Cursed Order Hero Skins, and Supporter Portrait Frames."
+							: "All Gothic UI Themes, Cursed Order Hero Skins, and Portrait Frames are unlocked free in this edition.");
 			for (final UITheme theme : UITheme.values()) {
 				boolean owned = ThemeManager.isThemeUnlocked(theme);
 				boolean equipped = ThemeManager.activeTheme() == theme;
@@ -276,7 +278,7 @@ public class SanctuaryScene extends PixelScene {
 					ProductSku.SUPPORTER_ARCHON
 			};
 			for (final ProductSku frameSku : frames) {
-				boolean owned = Billing.isOwned(frameSku);
+				boolean owned = !Billing.supportsBilling() || Billing.isOwned(frameSku);
 				boolean equipped = frameSku.productId.equals(profile.equippedFrameId);
 				y = addCard(y, cw, "Frame: " + frameSku.displayName, frameSku.description,
 						owned ? (equipped ? "EQUIPPED" : "Equip Frame")

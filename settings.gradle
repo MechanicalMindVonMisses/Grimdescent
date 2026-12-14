@@ -17,5 +17,6 @@ include ':services'
     include ':services:news:shatteredNews'
     //billing
     include ':services:billing'
+    include ':services:billing:noBilling'
     include ':services:billing:debugBilling'
     include ':services:billing:playBilling'
