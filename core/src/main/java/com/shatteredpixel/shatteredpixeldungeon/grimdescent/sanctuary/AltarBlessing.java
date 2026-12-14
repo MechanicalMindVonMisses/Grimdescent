@@ -29,7 +29,7 @@ public enum AltarBlessing {
 			"Pact of Ash",
 			50,
 			"Start with +1 Strength",
-			"-15% Max HP"
+			"Start with -15% Max HP"
 	),
 	VEIL_OF_DUSK(
 			"blessing_veil_of_dusk",

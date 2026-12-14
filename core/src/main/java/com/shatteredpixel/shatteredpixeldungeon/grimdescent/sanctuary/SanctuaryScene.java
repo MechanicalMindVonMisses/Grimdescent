@@ -58,6 +58,33 @@ public class SanctuaryScene extends PixelScene {
 	private StyledButton[] tabButtons = new StyledButton[4];
 	private ScrollPane scrollPane;
 	private Component content;
+	private final java.util.ArrayList<CardAction> cardActions = new java.util.ArrayList<>();
+
+	private static class CardAction {
+		final RedButton button;
+		final boolean enabled;
+		final Runnable action;
+
+		CardAction(RedButton button, boolean enabled, Runnable action) {
+			this.button = button;
+			this.enabled = enabled;
+			this.action = action;
+		}
+	}
+
+	private static class ScrollableRedButton extends RedButton {
+		ScrollableRedButton(String label, int size) {
+			super(label, size);
+			hotArea.active = false;
+			hotArea.killAndErase();
+		}
+
+		@Override
+		public void update() {
+			super.update();
+			hotArea.active = false;
+		}
+	}
 
 	private float panelLeft;
 	private float panelWidth;
@@ -107,10 +134,11 @@ public class SanctuaryScene extends PixelScene {
 		shardHeader.hardlight(0xD8C088);
 		shardHeader.setPos(panelLeft, title.bottom() + 2);
 		add(shardHeader);
+		updateHeaderText();
 
-		// 4 Tab Bar
+		// 4 Tab Bar — positioned dynamically below shardHeader so wrapped text never overlaps
 		String[] tabTitles = {"Relics", "Blessings", "Contracts", "Cosmetics"};
-		float tabY = shardHeader.bottom() + 10;
+		float tabY = shardHeader.bottom() + 4;
 		float tabW = (panelWidth - 6) / 4f;
 		for (int i = 0; i < 4; i++) {
 			final int idx = i;
@@ -118,9 +146,10 @@ public class SanctuaryScene extends PixelScene {
 				@Override
 				protected void onClick() {
 					super.onClick();
+					boolean tabChanged = selectedTab != idx;
 					selectedTab = idx;
 					Sample.INSTANCE.play(Assets.Sounds.CLICK);
-					rebuildTabContent();
+					rebuildTabContent(tabChanged);
 				}
 			};
 			btn.setRect(panelLeft + idx * (tabW + 2), tabY, tabW, 18);
@@ -138,31 +167,51 @@ public class SanctuaryScene extends PixelScene {
 		add(listBg);
 
 		content = new Component();
-		scrollPane = new ScrollPane(content);
+		scrollPane = new ScrollPane(content) {
+			@Override
+			public void onClick(float x, float y) {
+				for (CardAction entry : cardActions) {
+					if (entry.enabled && entry.action != null
+							&& x >= entry.button.left() && x <= entry.button.right()
+							&& y >= entry.button.top() && y <= entry.button.bottom()) {
+						entry.action.run();
+						return;
+					}
+				}
+			}
+		};
 		add(scrollPane);
 		scrollPane.setRect(panelLeft + 2, listTop + 2, panelWidth - 4, listHeight - 4);
 
-		rebuildTabContent();
+		rebuildTabContent(true);
 		fadeIn();
 	}
 
-	private void updateHeader() {
+	private void updateHeaderText() {
 		SanctuaryProfile profile = SanctuaryProfile.get();
 		int multPct = Math.round(profile.getContractShardMultiplier() * 100f);
-		String summary = "Soul Shards: " + profile.soulShards + "  |  Contract Bonus: " + multPct + "%";
+		String summary = "Shards: " + profile.soulShards + "  |  Shard Rate: " + multPct + "%";
 		SanctuaryManager.RunRewardSummary last = SanctuaryManager.getLastRunReward();
 		if (last != null) {
-			summary += "  (Last Run: +" + last.shardsEarned + ")";
+			summary += "  (+" + last.shardsEarned + " last)";
 		}
 		shardHeader.text(summary, (int) panelWidth);
+	}
+
+	private void updateHeader() {
+		updateHeaderText();
 		for (int i = 0; i < 4; i++) {
-			tabButtons[i].textColor(i == selectedTab ? Window.TITLE_COLOR : 0xAAAAAA);
+			if (tabButtons[i] != null) {
+				tabButtons[i].textColor(i == selectedTab ? Window.TITLE_COLOR : 0xAAAAAA);
+			}
 		}
 	}
 
-	private void rebuildTabContent() {
+	private void rebuildTabContent(boolean resetScroll) {
+		float prevScrollY = (!resetScroll && content != null && content.camera != null) ? content.camera.scroll.y : 0f;
 		updateHeader();
 		content.clear();
+		cardActions.clear();
 
 		float cw = panelWidth - 8;
 		float y = 2;
@@ -181,7 +230,7 @@ public class SanctuaryScene extends PixelScene {
 							if (profile.unlockRelic(relic)) {
 								profile.saveToDisk();
 								Sample.INSTANCE.play(Assets.Sounds.MASTERY);
-								rebuildTabContent();
+								rebuildTabContent(false);
 							}
 						});
 			}
@@ -203,13 +252,13 @@ public class SanctuaryScene extends PixelScene {
 						if (profile.unlockBlessing(blessing)) {
 							profile.saveToDisk();
 							Sample.INSTANCE.play(Assets.Sounds.MASTERY);
-							rebuildTabContent();
+							rebuildTabContent(false);
 						}
 					} else {
 						profile.setActiveBlessing(blessing);
 						profile.saveToDisk();
 						Sample.INSTANCE.play(Assets.Sounds.CLICK);
-						rebuildTabContent();
+						rebuildTabContent(false);
 					}
 				});
 			}
@@ -224,7 +273,7 @@ public class SanctuaryScene extends PixelScene {
 					profile.toggleContract(contract);
 					profile.saveToDisk();
 					Sample.INSTANCE.play(active ? Assets.Sounds.CLICK : Assets.Sounds.CURSED);
-					rebuildTabContent();
+					rebuildTabContent(false);
 				});
 			}
 		} else {
@@ -266,7 +315,7 @@ public class SanctuaryScene extends PixelScene {
 							}
 							profile.saveToDisk();
 							Sample.INSTANCE.play(Assets.Sounds.CHARMS);
-							rebuildTabContent();
+							rebuildTabContent(false);
 						} else {
 							ShatteredPixelDungeon.switchNoFade(SupporterScene.class);
 						}
@@ -277,10 +326,23 @@ public class SanctuaryScene extends PixelScene {
 					ProductSku.SUPPORTER_INQUISITOR,
 					ProductSku.SUPPORTER_ARCHON
 			};
-			for (final ProductSku frameSku : frames) {
+			String[] freeFrameTitles = {
+					"Frame: Bronze Acolyte",
+					"Frame: Crimson Inquisitor",
+					"Frame: Obsidian Archon"
+			};
+			String[] freeFrameDescs = {
+					"Equips the Bronze Acolyte gilded portrait frame.",
+					"Equips the Crimson Inquisitor portrait frame.",
+					"Equips the Obsidian Archon gilded portrait frame."
+			};
+			for (int fIdx = 0; fIdx < frames.length; fIdx++) {
+				final ProductSku frameSku = frames[fIdx];
 				boolean owned = !Billing.supportsBilling() || Billing.isOwned(frameSku);
 				boolean equipped = frameSku.productId.equals(profile.equippedFrameId);
-				y = addCard(y, cw, "Frame: " + frameSku.displayName, frameSku.description,
+				String frameTitle = Billing.supportsBilling() ? ("Frame: " + frameSku.displayName) : freeFrameTitles[fIdx];
+				String frameDesc = Billing.supportsBilling() ? frameSku.description : freeFrameDescs[fIdx];
+				y = addCard(y, cw, frameTitle, frameDesc,
 						owned ? (equipped ? "EQUIPPED" : "Equip Frame")
 								: "Visit Store (" + Billing.getFormattedPrice(frameSku) + ")",
 						true, equipped, () -> {
@@ -288,7 +350,7 @@ public class SanctuaryScene extends PixelScene {
 								profile.equippedFrameId = equipped ? "none" : frameSku.productId;
 								profile.saveToDisk();
 								Sample.INSTANCE.play(Assets.Sounds.CHARMS);
-								rebuildTabContent();
+								rebuildTabContent(false);
 							} else {
 								ShatteredPixelDungeon.switchNoFade(SupporterScene.class);
 							}
@@ -297,7 +359,7 @@ public class SanctuaryScene extends PixelScene {
 		}
 
 		content.setSize(cw, y + 6);
-		scrollPane.scrollTo(0, 0);
+		scrollPane.scrollTo(0, resetScroll ? 0 : prevScrollY);
 	}
 
 	private float addSectionNote(float y, float w, String text) {
@@ -323,19 +385,14 @@ public class SanctuaryScene extends PixelScene {
 		desc.setPos(2, ttl.bottom() + 2);
 		content.add(desc);
 
-		RedButton btn = new RedButton(buttonLabel, 6) {
-			@Override
-			protected void onClick() {
-				super.onClick();
-				if (onAction != null) onAction.run();
-			}
-		};
+		ScrollableRedButton btn = new ScrollableRedButton(buttonLabel, 6);
 		btn.enable(enabled);
 		if (highlighted) {
 			btn.textColor(Window.TITLE_COLOR);
 		}
 		btn.setRect(2, desc.bottom() + 3, w - 4, 16);
 		content.add(btn);
+		cardActions.add(new CardAction(btn, enabled, onAction));
 
 		ColorBlock sep = new ColorBlock(w, 1, 0xFF3A2D3F);
 		sep.x = 0;
