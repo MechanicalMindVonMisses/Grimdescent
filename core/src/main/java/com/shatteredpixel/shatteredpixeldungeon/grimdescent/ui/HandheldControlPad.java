@@ -14,15 +14,28 @@ import com.shatteredpixel.shatteredpixeldungeon.QuickSlot;
 import com.shatteredpixel.shatteredpixeldungeon.SPDAction;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blizzard;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.ConfusionGas;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.CorrosiveGas;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Electricity;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Fire;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.GooWarn;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Inferno;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.ParalyticGas;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.StenchGas;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.ToxicGas;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.HoldFast;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.rpg.HeroRpgState;
 import com.shatteredpixel.shatteredpixeldungeon.items.Amulet;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.LevelTransition;
+import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.MagicalFireRoom;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.CellSelector;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -34,6 +47,7 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.Button;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Toolbar;
+import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndBag;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndKeyBindings;
 import com.watabou.input.GameAction;
@@ -75,6 +89,7 @@ public class HandheldControlPad extends Component {
 
 	private PrimaryActionButton btnPrimary;
 	private QuickSlotPad[] btnQuick;
+	private SkillSlotButton[] btnSkills;
 	private UtilityPadButton btnWait;
 	private UtilityPadButton btnSearch;
 	private InventoryPadButton btnInventory;
@@ -86,6 +101,8 @@ public class HandheldControlPad extends Component {
 	private float controlsTopY;
 	private float dpadRightX;
 	private float actionPadLeftX;
+	private float skillsLeftX;
+	private float skillsTopY;
 
 	private RectF safeInsets;
 
@@ -121,6 +138,14 @@ public class HandheldControlPad extends Component {
 		return actionPadLeftX;
 	}
 
+	public float skillsLeft() {
+		return skillsLeftX;
+	}
+
+	public float skillsTop() {
+		return skillsTopY;
+	}
+
 	public void resetDPad() {
 		if (dpad != null) {
 			dpad.releaseDirection();
@@ -142,6 +167,11 @@ public class HandheldControlPad extends Component {
 		if (btnQuick != null) {
 			for (QuickSlotPad q : btnQuick) {
 				if (q != null) q.setAlpha(value);
+			}
+		}
+		if (btnSkills != null) {
+			for (SkillSlotButton s : btnSkills) {
+				if (s != null) s.setAlpha(value);
 			}
 		}
 	}
@@ -178,6 +208,12 @@ public class HandheldControlPad extends Component {
 		for (int i = 0; i < btnQuick.length; i++) {
 			btnQuick[i] = new QuickSlotPad(i);
 			add(btnQuick[i]);
+		}
+
+		btnSkills = new SkillSlotButton[HeroRpgState.SKILL_SLOTS];
+		for (int i = 0; i < btnSkills.length; i++) {
+			btnSkills[i] = new SkillSlotButton(i);
+			add(btnSkills[i]);
 		}
 
 		btnPrimary = new PrimaryActionButton();
@@ -347,18 +383,7 @@ public class HandheldControlPad extends Component {
 		int visibleSlots = 2;
 		float bottomRowLeft = slot1X;
 
-		if (isLandscape && usableWidth >= 230f) {
-			float slot2X = slot1X - gap - slotOtherSize;
-			btnQuick[2].visible = true;
-			btnQuick[2].setRect(slot2X, slot1Y, slotOtherSize, slotOtherSize);
-			visibleSlots = 3;
-			bottomRowLeft = slot2X;
-		} else {
-			btnQuick[2].visible = false;
-			btnQuick[2].setRect(0, y + height + 20, 0, 0);
-		}
-
-		for (int i = 3; i < btnQuick.length; i++) {
+		for (int i = 2; i < btnQuick.length; i++) {
 			btnQuick[i].visible = false;
 			btnQuick[i].setRect(0, y + height + 20, 0, 0);
 		}
@@ -380,7 +405,33 @@ public class HandheldControlPad extends Component {
 		btnWait.setRect(waitX, topRowY, utilW, topRowH);
 
 		actionPadLeftX = Math.min(bottomRowLeft, waitX);
-		controlsTopY = Math.min(dpad.top(), topRowY);
+
+		// 3 Class Battle Skill buttons
+		float skillW = (!isLandscape && usableWidth < 142f) ? 20f : 22f;
+		float skillH = 22f;
+		float skillTotalW = skillW * HeroRpgState.SKILL_SLOTS + gap * (HeroRpgState.SKILL_SLOTS - 1);
+
+		if (isLandscape) {
+			// Landscape: dock 3 skills cleanly to the left of the Right Action Pad along bottom edge
+			float skStartX = actionPadLeftX - 5f - skillTotalW;
+			float skY = bottomSafe - marginBottom - skillH - 1f;
+			for (int i = 0; i < btnSkills.length; i++) {
+				btnSkills[i].setRect(skStartX + i * (skillW + gap), skY, skillW, skillH);
+			}
+			skillsLeftX = skStartX;
+			skillsTopY = skY;
+			controlsTopY = Math.min(dpad.top(), topRowY);
+		} else {
+			// Portrait: stack 3 skills cleanly directly above Wait / Search / Backpack
+			float skStartX = padRight - skillTotalW;
+			float skY = topRowY - 3f - skillH;
+			for (int i = 0; i < btnSkills.length; i++) {
+				btnSkills[i].setRect(skStartX + i * (skillW + gap), skY, skillW, skillH);
+			}
+			skillsLeftX = skStartX;
+			skillsTopY = skY;
+			controlsTopY = Math.min(dpad.top(), skY);
+		}
 	}
 
 	@Override
@@ -398,6 +449,11 @@ public class HandheldControlPad extends Component {
 			btnInventory.enable(enabledNow || !Dungeon.hero.isAlive());
 			for (QuickSlotPad q : btnQuick) {
 				q.enable(enabledNow && q.visible);
+			}
+			if (btnSkills != null) {
+				for (SkillSlotButton s : btnSkills) {
+					if (s != null) s.enable(enabledNow);
+				}
 			}
 		}
 		if (!Dungeon.hero.isAlive()) {
@@ -444,6 +500,7 @@ public class HandheldControlPad extends Component {
 		private int activeDir;
 		private float holdTimer;
 		private boolean initialStepTaken;
+		private boolean holdHaltedByHazard;
 		private float baseAlpha;
 
 		@Override
@@ -536,6 +593,7 @@ public class HandheldControlPad extends Component {
 			activeDir = dir;
 			updateArmVisuals();
 
+			holdHaltedByHazard = false;
 			if (dir == DIR_NONE) {
 				holdTimer = 0f;
 				initialStepTaken = false;
@@ -556,6 +614,15 @@ public class HandheldControlPad extends Component {
 				GameScene.resetCardinalStep();
 				updateArmVisuals();
 			}
+		}
+
+		private boolean heldStepIntoHazard(int dir) {
+			if (dir == DIR_NONE || Dungeon.hero == null || Dungeon.level == null) return false;
+			int w = Dungeon.level.width();
+			int tx = Dungeon.hero.pos % w + DIR_DX[dir];
+			int ty = Dungeon.hero.pos / w + DIR_DY[dir];
+			if (tx < 0 || ty < 0 || tx >= w || ty >= Dungeon.level.height()) return false;
+			return isVisibleHazard(tx + ty * w);
 		}
 
 		private boolean tryStep(int dir) {
@@ -588,7 +655,14 @@ public class HandheldControlPad extends Component {
 			if (holdTimer > 0f) {
 				holdTimer -= Game.elapsed;
 			}
-			if (holdTimer <= 0f && Dungeon.hero.ready) {
+			if (holdTimer <= 0f && Dungeon.hero.ready && !holdHaltedByHazard) {
+				// Auto-repeat never walks the hero into a visible hazard (fire, gas, traps, chasms).
+				// A fresh press still steps in deliberately, exactly like upstream single-step movement.
+				if (heldStepIntoHazard(activeDir)) {
+					holdHaltedByHazard = true;
+					GLog.w("Held step stopped at a hazard. Press again to step in.");
+					return;
+				}
 				if (tryStep(activeDir)) {
 					holdTimer = HOLD_REPEAT_DELAY;
 				}
@@ -1193,5 +1267,26 @@ public class HandheldControlPad extends Component {
 		protected String hoverText() {
 			return Messages.titleCase(Messages.get(WndKeyBindings.class, "inventory"));
 		}
+	}
+
+	private static final Class<?>[] HARMFUL_BLOBS = {
+			Fire.class, Inferno.class, Blizzard.class, Electricity.class,
+			ToxicGas.class, CorrosiveGas.class, ConfusionGas.class, ParalyticGas.class,
+			StenchGas.class, GooWarn.class, MagicalFireRoom.EternalFire.class
+	};
+
+	/**
+	 * True when the hero can see a cell that would hurt or trap them: a revealed trap, a chasm,
+	 * or a harmful blob (fire, magical fire, gases, lightning). Used to stop D-Pad auto-repeat.
+	 */
+	public static boolean isVisibleHazard(int cell) {
+		if (Dungeon.level == null || cell < 0 || cell >= Dungeon.level.length()) return false;
+		if (!Dungeon.level.heroFOV[cell]) return false;
+		if (Dungeon.level.avoid[cell] || Dungeon.level.pit[cell]) return true;
+		for (Class<?> c : HARMFUL_BLOBS) {
+			Blob b = Dungeon.level.blobs.get(c);
+			if (b != null && b.volume > 0 && b.cur != null && b.cur[cell] > 0) return true;
+		}
+		return false;
 	}
 }

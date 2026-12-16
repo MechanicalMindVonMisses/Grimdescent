@@ -535,6 +535,7 @@ public class WndSettings extends WndTabbed {
 					protected void onClick() {
 						super.onClick();
 						SPDSettings.flipTags(checked());
+						Toolbar.updateLayout(); //a stacked skill bar keeps clear of the tag column
 						GameScene.layoutTags();
 					}
 				};

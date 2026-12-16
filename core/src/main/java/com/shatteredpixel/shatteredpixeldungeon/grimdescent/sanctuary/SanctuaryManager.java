@@ -80,7 +80,8 @@ public class SanctuaryManager {
 			switch (blessing) {
 				case PACT_OF_ASH:
 					hero.STR += 1;
-					hero.HT = Math.max(10, Math.round(hero.HT * 0.85f));
+					hero.sanctuaryHTMult *= 0.85f;
+					hero.updateHT(false);
 					hero.HP = hero.HT;
 					break;
 				case VEIL_OF_DUSK:
@@ -91,7 +92,8 @@ public class SanctuaryManager {
 				case GILDED_TITHE:
 					Dungeon.gold += 150;
 					new ScrollOfMagicMapping().identify().collect();
-					hero.HT = Math.max(10, Math.round(hero.HT * 0.90f));
+					hero.sanctuaryHTMult *= 0.90f;
+					hero.updateHT(false);
 					hero.HP = hero.HT;
 					break;
 				case ELDRITCH_FOCUS:
@@ -105,7 +107,8 @@ public class SanctuaryManager {
 			startingCorruption += 30;
 		}
 		if (profile.isContractActive(DarkContract.BLOOD_TAX)) {
-			hero.HT = Math.max(8, Math.round(hero.HT * 0.80f));
+			hero.sanctuaryHTMult *= 0.80f;
+			hero.updateHT(false);
 			hero.HP = hero.HT;
 		}
 		if (profile.isContractActive(DarkContract.RELENTLESS_ABYSS)) {

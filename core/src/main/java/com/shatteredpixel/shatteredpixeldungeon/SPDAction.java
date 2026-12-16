@@ -67,6 +67,27 @@ public class SPDAction extends GameAction {
 	public static final GameAction QUICKSLOT_5  = new SPDAction("quickslot_5");
 	public static final GameAction QUICKSLOT_6  = new SPDAction("quickslot_6");
 
+	//Grimdescent: the hero's 3 class battle skills (HeroRpgState.SKILL_SLOTS)
+	public static final GameAction SKILL_1      = new SPDAction("skill_1");
+	public static final GameAction SKILL_2      = new SPDAction("skill_2");
+	public static final GameAction SKILL_3      = new SPDAction("skill_3");
+
+	private static final GameAction[] SKILL_ACTIONS = { SKILL_1, SKILL_2, SKILL_3 };
+
+	/** The key action for battle skill slot {@code slot} (0-based), or null if out of range. */
+	public static GameAction skillAction( int slot ){
+		if (slot < 0 || slot >= SKILL_ACTIONS.length) return null;
+		return SKILL_ACTIONS[slot];
+	}
+
+	/** The battle skill slot (0-based) triggered by {@code action}, or -1 if it isn't a skill action. */
+	public static int skillSlot( GameAction action ){
+		for (int i = 0; i < SKILL_ACTIONS.length; i++){
+			if (SKILL_ACTIONS[i] == action) return i;
+		}
+		return -1;
+	}
+
 	public static final GameAction BAG_1        = new SPDAction("bag_1");
 	public static final GameAction BAG_2        = new SPDAction("bag_2");
 	public static final GameAction BAG_3        = new SPDAction("bag_3");
@@ -124,6 +145,14 @@ public class SPDAction extends GameAction {
 		defaultBindings.put( Input.Keys.NUM_4,          SPDAction.QUICKSLOT_4 );
 		defaultBindings.put( Input.Keys.NUM_5,          SPDAction.QUICKSLOT_5 );
 		defaultBindings.put( Input.Keys.NUM_6,          SPDAction.QUICKSLOT_6 );
+
+		//Grimdescent battle skills: V/B/N sit next to the Z/X/C action keys, 7/8/9 continue the quickslot row
+		defaultBindings.put( Input.Keys.V,              SPDAction.SKILL_1 );
+		defaultBindings.put( Input.Keys.B,              SPDAction.SKILL_2 );
+		defaultBindings.put( Input.Keys.N,              SPDAction.SKILL_3 );
+		defaultBindings.put( Input.Keys.NUM_7,          SPDAction.SKILL_1 );
+		defaultBindings.put( Input.Keys.NUM_8,          SPDAction.SKILL_2 );
+		defaultBindings.put( Input.Keys.NUM_9,          SPDAction.SKILL_3 );
 
 		defaultBindings.put( Input.Keys.F1,             SPDAction.BAG_1 );
 		defaultBindings.put( Input.Keys.F2,             SPDAction.BAG_2 );

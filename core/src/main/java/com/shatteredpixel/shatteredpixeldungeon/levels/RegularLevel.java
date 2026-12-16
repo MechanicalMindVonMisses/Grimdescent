@@ -38,8 +38,10 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Statue;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Ghost;
 import com.shatteredpixel.shatteredpixeldungeon.grimdescent.corruption.DarkAltar;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.levels.CardinalConnectivity;
 import com.shatteredpixel.shatteredpixeldungeon.grimdescent.corruption.SanctifiedShrine;
 import com.shatteredpixel.shatteredpixeldungeon.grimdescent.corruption.TonicOfClarity;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.rpg.VialOfAether;
 import com.shatteredpixel.shatteredpixeldungeon.grimdescent.sanctuary.GothicRelicItem;
 import com.shatteredpixel.shatteredpixeldungeon.grimdescent.sanctuary.SanctuaryManager;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
@@ -319,16 +321,21 @@ public abstract class RegularLevel extends Level {
 		int regionFloor = Dungeon.depth % 5;
 		if ((regionFloor == 2 || regionFloor == 4) && !stdRooms.isEmpty()) {
 			Mob shrine = (regionFloor == 2) ? new DarkAltar() : new SanctifiedShrine();
-			Room targetRoom = Random.element(stdRooms);
 			int tries = 30;
 			do {
+				Room targetRoom = Random.element(stdRooms);
 				shrine.pos = pointToCell(targetRoom.random());
 				tries--;
 			} while (tries >= 0 && (findMob(shrine.pos) != null
 					|| !passable[shrine.pos]
 					|| solid[shrine.pos]
+					// never stand on an item (e.g. the floor-2 guidebook page) or a trap
+					|| heaps.get(shrine.pos) != null
+					|| traps.get(shrine.pos) != null
 					|| shrine.pos == entrance()
-					|| shrine.pos == exit()));
+					|| shrine.pos == exit()
+					// it never moves: must not wall off any part of the floor (bridges, walkways)
+					|| !CardinalConnectivity.canBlock(this, shrine.pos)));
 			if (tries >= 0) {
 				mobs.add(shrine);
 			}
@@ -622,6 +629,13 @@ public abstract class RegularLevel extends Level {
 						losBlocking[cell] = false;
 					}
 					drop( new TonicOfClarity(), cell );
+				}
+			}
+			// Drop Vial of Aether mana flasks in dungeon floors
+			if (Dungeon.depth % 2 == 1 || Random.Int(3) == 0) {
+				int cell = randomDropCell();
+				if (cell != -1) {
+					drop( new VialOfAether(), cell );
 				}
 			}
 			// Spawn unlocked Sanctuary Gothic Relics into dungeon loot pools

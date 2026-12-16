@@ -28,7 +28,10 @@ import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.rpg.HeroRpgState;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.rpg.WndLevelUp;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.HeroSprite;
@@ -57,7 +60,7 @@ import java.util.Locale;
 public class WndHero extends WndTabbed {
 	
 	private static final int WIDTH		= 120;
-	private static final int HEIGHT		= 120;
+	private static final int HEIGHT		= 136;
 	
 	private StatsTab stats;
 	private TalentsTab talents;
@@ -139,7 +142,7 @@ public class WndHero extends WndTabbed {
 
 	private class StatsTab extends Group {
 		
-		private static final int GAP = 6;
+		private static final int GAP = 4;
 		
 		private float pos;
 		
@@ -186,7 +189,7 @@ public class WndHero extends WndTabbed {
 			infoButton.setRect(title.right(), 0, 16, 16);
 			add(infoButton);
 
-			pos = title.bottom() + 2*GAP;
+			pos = title.bottom() + GAP;
 
 			int strBonus = hero.STR() - hero.STR;
 			if (strBonus > 0)           statSlot( Messages.get(this, "str"), hero.STR + " + " + strBonus );
@@ -194,9 +197,15 @@ public class WndHero extends WndTabbed {
 			else                        statSlot( Messages.get(this, "str"), hero.STR() );
 			if (hero.shielding() > 0)   statSlot( Messages.get(this, "health"), hero.HP + "+" + hero.shielding() + "/" + hero.HT );
 			else                        statSlot( Messages.get(this, "health"), (hero.HP) + "/" + hero.HT );
+			if (hero.rpgState != null) {
+				HeroRpgState rpg = hero.rpgState;
+				statSlot( "Mana", rpg.getMana() + "/" + rpg.getMaxMana() );
+				statSlot( "Attributes", "V" + rpg.getVitality() + " A" + rpg.getArcana()
+						+ " M" + rpg.getMight() + " H" + rpg.getHaste() );
+			}
 			statSlot( Messages.get(this, "exp"), hero.exp + "/" + hero.maxExp() );
 
-			pos += GAP;
+			pos += 2;
 
 			statSlot( Messages.get(this, "gold"), Statistics.goldCollected );
 			statSlot( Messages.get(this, "depth"), Statistics.deepestFloor );
@@ -212,7 +221,27 @@ public class WndHero extends WndTabbed {
 				statSlot( Messages.get(this, "dungeon_seed"), DungeonSeed.convertToCode(Dungeon.seed) );
 			}
 
-			pos += GAP;
+			if (hero.rpgState != null) {
+				int unspent = hero.rpgState.getUnspentStatPoints();
+				String btnText = unspent > 0
+						? "Allocate Stat Points (+" + unspent + ")"
+						: "Hero Attributes (Rank " + hero.rpgState.getSkillRank(hero.lvl) + ")";
+				RedButton btnAttrs = new RedButton(btnText, 7) {
+					@Override
+					protected void onClick() {
+						GameScene.show(new WndLevelUp(hero, new Runnable() {
+							@Override
+							public void run() {
+								initialize();
+							}
+						}));
+					}
+				};
+				if (unspent > 0) btnAttrs.textColor(Window.TITLE_COLOR);
+				btnAttrs.setRect(0, pos + 2, WIDTH, 16);
+				add(btnAttrs);
+				pos = btnAttrs.bottom() + 2;
+			}
 		}
 
 		private void statSlot( String label, String value ) {

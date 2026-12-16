@@ -27,6 +27,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShadowParticle;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.rpg.ItemAffix;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Document;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -41,8 +42,37 @@ public abstract class EquipableItem extends Item {
 	public static final String AC_EQUIP		= "EQUIP";
 	public static final String AC_UNEQUIP	= "UNEQUIP";
 
+	private static final String KEY_RPG_AFFIX = "rpg_affix";
+	public ItemAffix rpgAffix;
+
 	{
 		bones = true;
+	}
+
+	public ItemAffix ensureAffix() {
+		if (rpgAffix == null) {
+			rpgAffix = ItemAffix.rollForItem(this);
+		}
+		return rpgAffix;
+	}
+
+	@Override
+	public void storeInBundle(Bundle bundle) {
+		super.storeInBundle(bundle);
+		if (rpgAffix != null && !rpgAffix.isEmpty()) {
+			Bundle affixBundle = new Bundle();
+			rpgAffix.storeInBundle(affixBundle);
+			bundle.put(KEY_RPG_AFFIX, affixBundle);
+		}
+	}
+
+	@Override
+	public void restoreFromBundle(Bundle bundle) {
+		super.restoreFromBundle(bundle);
+		if (bundle.contains(KEY_RPG_AFFIX)) {
+			rpgAffix = new ItemAffix();
+			rpgAffix.restoreFromBundle(bundle.getBundle(KEY_RPG_AFFIX));
+		}
 	}
 
 	@Override
@@ -76,7 +106,9 @@ public abstract class EquipableItem extends Item {
 			//This is a special case as the item is being removed from inventory, but is staying with the hero.
 			int slot = Dungeon.quickslot.getSlot( this );
 			slotOfUnequipped = -1;
+			ensureAffix();
 			doEquip(hero);
+			hero.syncRpgStats(false);
 			if (slot != -1) {
 				Dungeon.quickslot.setSlot( slot, this );
 				updateQuickslot();
@@ -88,6 +120,7 @@ public abstract class EquipableItem extends Item {
 			}
 		} else if (action.equals( AC_UNEQUIP )) {
 			doUnequip( hero, true );
+			hero.syncRpgStats(false);
 		}
 	}
 

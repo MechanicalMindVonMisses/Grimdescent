@@ -30,6 +30,7 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.CircleArc;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.grimdescent.corruption.Corruption;
 import com.shatteredpixel.shatteredpixeldungeon.grimdescent.corruption.CorruptionBar;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.rpg.ManaBar;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
@@ -78,6 +79,7 @@ public class StatusPane extends Component {
 
 	private BusyIndicator busy;
 	private CircleArc counter;
+	private ManaBar manaBar;
 	private CorruptionBar corruptionBar;
 
 	private boolean large;
@@ -214,6 +216,9 @@ public class StatusPane extends Component {
 		counter.color( 0x808080, true );
 		counter.show(this, busy.center(), 0f);
 
+		manaBar = new ManaBar();
+		add( manaBar );
+
 		corruptionBar = new CorruptionBar();
 		add( corruptionBar );
 	}
@@ -263,6 +268,7 @@ public class StatusPane extends Component {
 			busy.x = x + bg.width + 1;
 			busy.y = y + bg.height - 9;
 
+			manaBar.setRect(x + 30, y - 18, 128, 8);
 			corruptionBar.setRect(x + 30, y - 9, 128, 8);
 		} else {
 			exp.x = x+2;
@@ -318,12 +324,29 @@ public class StatusPane extends Component {
 			busy.x = x + 1;
 			busy.y = y + 37;
 
-			corruptionBar.setRect(x + 12, y + 38, 68, 7);
+			manaBar.setRect(x + 12, y + 38, 68, 7);
+			corruptionBar.setRect(x + 12, y + 46, 68, 7);
 		}
 
 		counter.point(busy.center());
 	}
-	
+
+	/**
+	 * Top of everything this pane draws. In the large (Mixed/Full) layout the MP and Corruption
+	 * bars sit above the pane, so the game log must end above them rather than at {@link #top()}.
+	 */
+	public float hudTop(){
+		if (large) return Math.min(top(), Math.min(manaBar.top(), corruptionBar.top()));
+		return top();
+	}
+
+	/** Right edge of what this pane draws (background, bars and the busy indicator with its turn arc). */
+	public float contentRight(){
+		float right = Math.max(bg.x + bg.width(), Math.max(manaBar.right(), corruptionBar.right()));
+		if (large) right = Math.max(right, busy.center().x + 5f); //the turn counter arc has a 4.25px radius
+		return right;
+	}
+
 	private static final int[] warningColors = new int[]{0x660000, 0xCC0000, 0x660000};
 
 	private int oldHP = 0;
@@ -444,6 +467,7 @@ public class StatusPane extends Component {
 		compass.alpha(value);
 		busy.alpha(value);
 		counter.alpha(value);
+		if (manaBar != null) manaBar.alpha(value);
 		if (corruptionBar != null) corruptionBar.alpha(value);
 	}
 

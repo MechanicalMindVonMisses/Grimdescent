@@ -55,6 +55,12 @@ public class DarkAltar extends NPC {
 
 	@Override
 	protected boolean act() {
+		// saves from before the removal fix can hold a used, invisible altar: clear it away
+		if (used) {
+			destroy();
+			if (sprite != null) sprite.killAndErase();
+			return true;
+		}
 		spend(TICK);
 		return true;
 	}
@@ -134,15 +140,19 @@ public class DarkAltar extends NPC {
 									reward.upgrade();
 								}
 							}
+							// qualify with DarkAltar.this: inside this anonymous window, a bare destroy()
+							// would close the window instead of removing the altar, leaving an invisible
+							// altar blocking the reward tile
+							int altarPos = DarkAltar.this.pos;
 							if (reward != null) {
 								reward.identify();
-								Dungeon.level.drop(reward, pos).sprite.drop();
+								Dungeon.level.drop(reward, altarPos).sprite.drop();
 							}
-							CellEmitter.get(pos).burst(ShadowParticle.CURSE, 12);
+							CellEmitter.get(altarPos).burst(ShadowParticle.CURSE, 12);
 							Sample.INSTANCE.play(Assets.Sounds.CURSED);
 							GLog.w("The Dark Altar answers your oath with forbidden power!");
-							destroy();
-							sprite.killAndErase();
+							DarkAltar.this.destroy();
+							if (DarkAltar.this.sprite != null) DarkAltar.this.sprite.killAndErase();
 						}
 					}
 				});

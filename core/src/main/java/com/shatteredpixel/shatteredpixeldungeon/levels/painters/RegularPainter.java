@@ -26,6 +26,7 @@ import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.TrapMechanism;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Document;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.levels.CardinalConnectivity;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Patch;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
@@ -151,6 +152,9 @@ public abstract class RegularPainter extends Painter {
 			decorate( level, rooms );
 
 		Random.popGenerator();
+
+		//Grimdescent: movement is strictly 4-way, so clear any diagonal-only pinches
+		CardinalConnectivity.ensure( level );
 		
 		return true;
 	}

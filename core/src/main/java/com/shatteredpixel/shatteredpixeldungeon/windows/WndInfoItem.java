@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.windows;
 
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.rpg.ItemAffix;
+import com.shatteredpixel.shatteredpixeldungeon.items.EquipableItem;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
@@ -97,7 +99,16 @@ public class WndInfoItem extends Window {
 		IconTitle titlebar = new IconTitle( item );
 		titlebar.color( color );
 		
-		RenderedTextBlock txtInfo = PixelScene.renderTextBlock( item.info(), 6 );
+		String infoText = item.info();
+		if (item instanceof EquipableItem && ItemAffix.supportsAffix((EquipableItem) item)) {
+			EquipableItem eq = (EquipableItem) item;
+			String affixDesc = eq.ensureAffix().describe(eq.buffedLvl());
+			if (!affixDesc.isEmpty()) {
+				infoText += "\n\n_Item Attributes:_\n" + affixDesc;
+			}
+		}
+
+		RenderedTextBlock txtInfo = PixelScene.renderTextBlock( infoText, 6 );
 		
 		layoutFields(titlebar, txtInfo);
 	}

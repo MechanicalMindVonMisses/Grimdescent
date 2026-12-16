@@ -390,6 +390,12 @@ public class PrisonBossLevel extends Level {
 						valid = true;
 					}
 				}
+				//Grimdescent: two diagonal cages would wall a corner tile off from 4-way movement
+				for (int j : new int[]{-width()-1, -width()+1, width()-1, width()+1}){
+					if (map[cell+j] == Terrain.REGION_DECO){
+						valid = false;
+					}
+				}
 				if (valid){
 					Painter.set(this, cell, Terrain.REGION_DECO);
 				}

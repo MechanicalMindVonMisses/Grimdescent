@@ -46,11 +46,13 @@ import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.watabou.noosa.Game;
+import com.watabou.utils.Callback;
 import com.watabou.utils.PlatformSupport;
 import com.watabou.utils.RectF;
 
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.lang.ref.WeakReference;
 import java.util.HashMap;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -164,11 +166,57 @@ public class AndroidPlatformSupport extends PlatformSupport {
 		return insets;
 	}
 
+	//Grimdescent: the navigation bar / tablet taskbar can appear *after* the window gains focus
+	// (e.g. launching the game right after boot, or pinning the taskbar). supportsFullScreen() is
+	// false at that moment, so the bars were never hidden and nothing re-applied the flags: the game
+	// stayed drawn underneath a visible taskbar. Re-apply system UI whenever bar insets appear/vanish.
+	private WeakReference<View> watchedDecor = null;
+	private int lastBarsPresent = -1;
+
+	static boolean barsPresent( WindowInsets insets ){
+		return insets.getStableInsetBottom() > 0 || insets.getStableInsetRight() > 0 || insets.getStableInsetLeft() > 0;
+	}
+
+	private void watchBarInsets(){
+		if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return;
+		final View decor = AndroidLauncher.instance.getWindow().getDecorView();
+		if (watchedDecor != null && watchedDecor.get() == decor) return;
+		watchedDecor = new WeakReference<>(decor);
+		lastBarsPresent = -1;
+		decor.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+			@Override
+			public WindowInsets onApplyWindowInsets(View v, WindowInsets insets) {
+				int present = barsPresent(insets) ? 1 : 0;
+				if (lastBarsPresent != -1 && present != lastBarsPresent) {
+					v.post(new Runnable() {
+						@Override
+						public void run() {
+							updateSystemUI();
+						}
+					});
+					//without hidden bars the safe insets change, so the UI must be laid out again
+					if (!SPDSettings.fullscreen() && Gdx.app != null) {
+						Game.runOnRenderThread(new Callback() {
+							@Override
+							public void call() {
+								ShatteredPixelDungeon.seamlessResetScene();
+							}
+						});
+					}
+				}
+				lastBarsPresent = present;
+				return v.onApplyWindowInsets(insets);
+			}
+		});
+	}
+
 	public void updateSystemUI() {
-		
+
 		AndroidLauncher.instance.runOnUiThread(new Runnable() {
 			@Override
 			public void run() {
+				watchBarInsets();
+
 				boolean fullscreen = Build.VERSION.SDK_INT < Build.VERSION_CODES.N
 						|| !AndroidLauncher.instance.isInMultiWindowMode();
 				

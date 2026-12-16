@@ -40,6 +40,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Amulet;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.LevelTransition;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.levels.CardinalConnectivity;
 import com.shatteredpixel.shatteredpixeldungeon.levels.painters.Painter;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -186,6 +187,16 @@ public class HallsBossLevel extends Level {
 				map[i] = Terrain.REGION_DECO_ALT;
 			}
 		}
+
+		//Grimdescent: 4-way movement, so clear statues/decorations that only leave diagonal gaps,
+		//leaving the custom-visual boss chamber untouched
+		boolean[] chamber = new boolean[length()];
+		for (int x = ROOM_LEFT-1; x <= ROOM_RIGHT+1; x++){
+			for (int y = ROOM_TOP-1; y <= ROOM_BOTTOM+1; y++){
+				chamber[x + y*width()] = true;
+			}
+		}
+		CardinalConnectivity.ensure(this, chamber);
 
 		//basic version of building flag maps for the pathfinder test
 		for (int i = 0; i < length; i++){

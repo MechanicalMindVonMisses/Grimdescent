@@ -181,6 +181,8 @@ import com.shatteredpixel.shatteredpixeldungeon.grimdescent.classes.BlightVial;
 import com.shatteredpixel.shatteredpixeldungeon.grimdescent.classes.SanguineGrimoire;
 import com.shatteredpixel.shatteredpixeldungeon.grimdescent.corruption.Corruption;
 import com.shatteredpixel.shatteredpixeldungeon.grimdescent.corruption.CorruptionState;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.rpg.HeroRpgState;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.rpg.WndLevelUp;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndResurrect;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndTradeItem;
 import com.watabou.noosa.Game;
@@ -220,6 +222,7 @@ public class Hero extends Char {
 	public ArrayList<LinkedHashMap<Talent, Integer>> talents = new ArrayList<>();
 	public LinkedHashMap<Talent, Talent> metamorphedTalents = new LinkedHashMap<>();
 	public CorruptionState corruptionState = new CorruptionState();
+	public HeroRpgState rpgState = new HeroRpgState();
 	
 	private int attackSkill = 10;
 	private int defenseSkill = 5;
@@ -244,7 +247,11 @@ public class Hero extends Char {
 	public int exp = 0;
 	
 	public int HTBoost = 0;
-	
+
+	//Grimdescent: persistent Max HP multiplier from Sanctuary blessings/contracts (e.g. Pact of Ash).
+	//Applied inside updateHT() so the penalty survives level ups, equipment changes and stat allocation.
+	public float sanctuaryHTMult = 1f;
+
 	private ArrayList<Mob> visibleEnemies;
 
 	//This list is maintained so that some logic checks can be skipped
@@ -262,13 +269,24 @@ public class Hero extends Char {
 		visibleEnemies = new ArrayList<>();
 	}
 	
+	public void syncRpgStats( boolean boostCurrent ){
+		updateHT( boostCurrent );
+		if (rpgState != null){
+			rpgState.recomputeMaxMana( this, boostCurrent );
+		}
+	}
+
 	public void updateHT( boolean boostHP ){
 		int curHT = HT;
 		
-		HT = 20 + 5*(lvl-1) + HTBoost;
+		int rpgHpBonus = rpgState != null ? rpgState.totalMaxHpBonus(this) : 0;
+		HT = 20 + 5*(lvl-1) + HTBoost + rpgHpBonus;
 		float multiplier = RingOfMight.HTMultiplier(this);
 		HT = Math.round(multiplier * HT);
-		
+		if (sanctuaryHTMult < 1f){
+			HT = Math.max(8, Math.round(sanctuaryHTMult * HT));
+		}
+
 		if (buff(ElixirOfMight.HTBoost.class) != null){
 			HT += buff(ElixirOfMight.HTBoost.class).boost();
 		}
@@ -307,6 +325,7 @@ public class Hero extends Char {
 	private static final String LEVEL		= "lvl";
 	private static final String EXPERIENCE	= "exp";
 	private static final String HTBOOST     = "htboost";
+	private static final String SANCTUARY_HT_MULT = "sanctuary_ht_mult";
 	
 	@Override
 	public void storeInBundle( Bundle bundle ) {
@@ -329,11 +348,17 @@ public class Hero extends Char {
 		bundle.put( EXPERIENCE, exp );
 		
 		bundle.put( HTBOOST, HTBoost );
+		bundle.put( SANCTUARY_HT_MULT, sanctuaryHTMult );
 
 		Bundle corruptionBundle = new Bundle();
 		if (corruptionState == null) corruptionState = new CorruptionState();
 		corruptionState.storeInBundle( corruptionBundle );
 		bundle.put( "corruption", corruptionBundle );
+
+		Bundle rpgBundle = new Bundle();
+		if (rpgState == null) rpgState = new HeroRpgState();
+		rpgState.storeInBundle( rpgBundle );
+		bundle.put( "rpg_state", rpgBundle );
 
 		belongings.storeInBundle( bundle );
 	}
@@ -345,6 +370,8 @@ public class Hero extends Char {
 		exp = bundle.getInt( EXPERIENCE );
 
 		HTBoost = bundle.getInt(HTBOOST);
+		sanctuaryHTMult = bundle.contains( SANCTUARY_HT_MULT ) ? bundle.getFloat( SANCTUARY_HT_MULT ) : 1f;
+		if (sanctuaryHTMult <= 0f || sanctuaryHTMult > 1f) sanctuaryHTMult = 1f;
 
 		super.restoreFromBundle( bundle );
 
@@ -364,6 +391,15 @@ public class Hero extends Char {
 		}
 
 		belongings.restoreFromBundle( bundle );
+
+		rpgState = new HeroRpgState();
+		if (bundle.contains( "rpg_state" )) {
+			rpgState.restoreFromBundle( bundle.getBundle( "rpg_state" ) );
+			rpgState.recomputeMaxMana( this, false );
+		} else {
+			rpgState.initForClass( heroClass );
+			rpgState.recomputeMaxMana( this, true );
+		}
 	}
 	
 	public static void preview( GamesInProgress.Info info, Bundle bundle ) {
@@ -576,10 +612,11 @@ public class Hero extends Char {
 			accuracy *= 1.50f;
 		}
 		
+		int mightAcc = rpgState != null ? rpgState.accuracyBonus() : 0;
 		if (!RingOfForce.fightingUnarmed(this)) {
-			return Math.max(1, Math.round(attackSkill * accuracy * wep.accuracyFactor( this, target )));
+			return Math.max(1, Math.round((attackSkill + mightAcc) * accuracy * wep.accuracyFactor( this, target )));
 		} else {
-			return Math.max(1, Math.round(attackSkill * accuracy));
+			return Math.max(1, Math.round((attackSkill + mightAcc) * accuracy));
 		}
 	}
 	
@@ -600,6 +637,9 @@ public class Hero extends Char {
 		float evasion = defenseSkill;
 		
 		evasion *= RingOfEvasion.evasionMultiplier( this );
+		if (rpgState != null){
+			evasion *= rpgState.evasionMultiplier();
+		}
 
 		if (buff(Talent.LiquidAgilEVATracker.class) != null){
 			if (pointsInTalent(Talent.LIQUID_AGILITY) == 1){
@@ -836,12 +876,16 @@ public class Hero extends Char {
 
 	@Override
 	public void spend( float time ) {
+		// Actor.spend delegates to spendConstant, which drives rpgState.onTimePassed once per turn
 		super.spend(time);
 	}
 
 	@Override
 	public void spendConstant(float time) {
 		super.spendConstant(time);
+		if (rpgState != null) {
+			rpgState.onTimePassed(this, time);
+		}
 	}
 
 	public void spendAndNextConstant(float time ) {
@@ -880,6 +924,15 @@ public class Hero extends Char {
 		if (buff(TalismanOfForesight.Foresight.class) != null){
 			buff(TalismanOfForesight.Foresight.class).checkAwareness();
 		}
+
+		//Grimdescent RPG: keep Max HP / Max Mana in step with equipped item attributes no matter
+		//which code path equipped, swapped, dropped, threw or degraded the gear (ring swap prompts,
+		//Duelist weapon swaps, curses, etc). Idempotent and cheap: never boosts current HP/MP.
+		if (rpgState != null){
+			rpgState.ensureEquippedAffixes(this);
+			syncRpgStats(false);
+		}
+
 		BuffIndicator.refreshHero();
 		BuffIndicator.refreshBoss();
 		
@@ -1559,6 +1612,18 @@ public class Hero extends Char {
 
 		damage = Talent.onAttackProc( this, enemy, damage );
 
+		// Grimdescent RPG Might physical scaling, Haste/Item Crit chance, and melee Mana regen
+		if (rpgState != null) {
+			damage = Math.max(1, Math.round(damage * rpgState.meleeDamageMultiplier()));
+			if (damage > 0 && Random.Float() < rpgState.critChance(this)) {
+				damage = Math.round(damage * 1.5f);
+				if (enemy != null && enemy.sprite != null) {
+					enemy.sprite.showStatus(CharSprite.WARNING, "CRIT!");
+				}
+			}
+			rpgState.onMeleeHit();
+		}
+
 		// Grimdescent Corruption outgoing damage bonus & life-leech proc
 		if (corruptionState != null) {
 			float outMult = corruptionState.outgoingDamageMultiplier();
@@ -2122,6 +2187,7 @@ public class Hero extends Char {
 		}
 		
 		boolean levelUp = false;
+		int levelsGained = 0;
 		while (this.exp >= maxExp()) {
 			this.exp -= maxExp();
 
@@ -2133,6 +2199,7 @@ public class Hero extends Char {
 			if (lvl < MAX_LEVEL) {
 				lvl++;
 				levelUp = true;
+				levelsGained++;
 				
 				if (buff(ElixirOfMight.HTBoost.class) != null){
 					buff(ElixirOfMight.HTBoost.class).onLevelUp();
@@ -2154,10 +2221,14 @@ public class Hero extends Char {
 		}
 		
 		if (levelUp) {
+			if (rpgState != null && levelsGained > 0) {
+				rpgState.onLevelUp(levelsGained);
+				rpgState.recomputeMaxMana(this, true);
+			}
 			
 			if (sprite != null) {
 				GLog.newLine();
-				GLog.p( Messages.get(this, "new_level") );
+				GLog.p( Messages.get(this, "new_level") + " (+" + (levelsGained * HeroRpgState.STAT_POINTS_PER_LEVEL) + " Stat Points!)" );
 				sprite.showStatus( CharSprite.POSITIVE, Messages.get(Hero.class, "level_up") );
 				Sample.INSTANCE.play( Assets.Sounds.LEVELUP );
 				if (lvl < Talent.tierLevelThresholds[Talent.MAX_TALENT_TIERS+1]){
@@ -2165,6 +2236,16 @@ public class Hero extends Char {
 					GLog.p( Messages.get(this, "new_talent") );
 					StatusPane.talentBlink = 10f;
 					WndHero.lastIdx = 1;
+				}
+				if (rpgState != null && rpgState.getUnspentStatPoints() > 0) {
+					ShatteredPixelDungeon.runOnRenderThread(new Callback() {
+						@Override
+						public void call() {
+							if (isAlive() && !GameScene.showingWindow()) {
+								GameScene.show(new WndLevelUp(Hero.this));
+							}
+						}
+					});
 				}
 			}
 			

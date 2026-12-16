@@ -106,6 +106,7 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.ResumeIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RightClickMenu;
 import com.shatteredpixel.shatteredpixeldungeon.grimdescent.corruption.CorruptionVignette;
 import com.shatteredpixel.shatteredpixeldungeon.grimdescent.ui.HandheldControlPad;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.ui.SkillBarLayout;
 import com.shatteredpixel.shatteredpixeldungeon.grimdescent.sanctuary.SanctuaryManager;
 import com.shatteredpixel.shatteredpixeldungeon.grimdescent.sanctuary.SanctuaryScene;
 import com.shatteredpixel.shatteredpixeldungeon.ui.StatusPane;
@@ -537,6 +538,8 @@ public class GameScene extends PixelScene {
 			handheldPad = null;
 			toolbar = new Toolbar();
 			toolbar.camera = uiCamera;
+			//battle skills must stay clear of the bottom-left status pane, MP/Corruption bars and game log
+			toolbar.setSkillBarMinLeft( Math.max( status.contentRight(), LARGE_LOG_RIGHT ) + 2 );
 			add( toolbar );
 
 			if (uiSize == 2) {
@@ -981,6 +984,9 @@ public class GameScene extends PixelScene {
 	private boolean tagAction    = false;
 	private boolean tagResume    = false;
 
+	/** Right edge of the game log in the large (Mixed/Full) interface. */
+	private static final float LARGE_LOG_RIGHT = 160;
+
 	public static void layoutTags() {
 
 		updateTags = false;
@@ -1011,14 +1017,20 @@ public class GameScene extends PixelScene {
 				? scene.handheldPad.controlsTop()
 				: (scene.toolbar != null ? scene.toolbar.top() : uiCamera.height - insets.bottom);
 
-		float y = SPDSettings.interfaceSize() == 0 ? bottomControlsTop - 2 : scene.status.top() - 2;
+		//large UI: end the log above the status pane's MP/Corruption bars, not over them
+		float y = SPDSettings.interfaceSize() == 0 ? bottomControlsTop - 2 : scene.status.hudTop() - 2;
 		if (SPDSettings.interfaceSize() == 0){
 			if (scene.handheldPad != null && landscape()) {
-				// Center the combat log cleanly in the channel between left D-Pad and right Action Pad
+				// Place combat log cleanly between D-Pad and 3-Skill bar if wide enough,
+				// otherwise float above the 3-Skill bar so it never overlaps any button.
 				float logLeft = scene.handheldPad.dpadRight() + 4f;
-				float logRight = scene.handheldPad.actionPadLeft() - 4f;
-				float logW = Math.max(60f, logRight - logLeft);
-				scene.log.setRect(logLeft, uiCamera.height - insets.bottom - 4f, logW, 0);
+				float logRight = scene.handheldPad.skillsLeft() - 4f;
+				if (logRight - logLeft >= 75f) {
+					scene.log.setRect(logLeft, uiCamera.height - insets.bottom - 4f, logRight - logLeft, 0);
+				} else {
+					float wideRight = scene.handheldPad.actionPadLeft() - 4f;
+					scene.log.setRect(logLeft, scene.handheldPad.skillsTop() - 2f, Math.max(60f, wideRight - logLeft), 0);
+				}
 			} else if (tagsOnLeft) {
 				scene.log.setRect(tagWidth, y, uiCamera.width - tagWidth - insets.right, 0);
 			} else {
@@ -1026,9 +1038,9 @@ public class GameScene extends PixelScene {
 			}
 		} else {
 			if (tagsOnLeft) {
-				scene.log.setRect(tagWidth, y, 160 - tagWidth, 0);
+				scene.log.setRect(tagWidth, y, LARGE_LOG_RIGHT - tagWidth, 0);
 			} else {
-				scene.log.setRect(insets.left, y, 160 - insets.left, 0);
+				scene.log.setRect(insets.left, y, LARGE_LOG_RIGHT - insets.left, 0);
 			}
 		}
 
@@ -1162,6 +1174,17 @@ public class GameScene extends PixelScene {
 
 			if (inventory != null && inventory.visible && prompt.right() > inventory.left() - 10){
 				prompt.setPos(inventory.left() - prompt.width() - 10, prompt.top());
+			}
+
+			//keep the prompt off a skill bar stacked above the toolbar (narrow Mixed/Full screens),
+			// and right of the game log column, which ends at the same height
+			SkillBarLayout.Placement skills = toolbar != null ? toolbar.skillPlacement() : null;
+			if (skills != null && !skills.inline
+					&& prompt.right() > skills.left && prompt.left() < skills.right()
+					&& prompt.bottom() > skills.top){
+				float promptX = Math.max(prompt.left(), LARGE_LOG_RIGHT + 4);
+				promptX = Math.min(promptX, uiCamera.width - prompt.width());
+				prompt.setPos(promptX, skills.top - prompt.height() - 4);
 			}
 
 			add( prompt );

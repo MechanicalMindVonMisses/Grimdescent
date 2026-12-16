@@ -25,6 +25,8 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.rpg.ItemAffix;
+import com.shatteredpixel.shatteredpixeldungeon.items.EquipableItem;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.Ring;
@@ -335,6 +337,28 @@ public class WndUpgrade extends Window {
 							((Ring) toUpgrade).upgradeStat3(levelTo),
 							bottom);
 				}
+			}
+		}
+
+		//Grimdescent RPG item attributes (they scale with every upgrade)
+		if (toUpgrade instanceof EquipableItem && ItemAffix.supportsAffix((EquipableItem) toUpgrade)){
+			ItemAffix affix = ((EquipableItem) toUpgrade).ensureAffix();
+			if (affix.effectiveHP(levelFrom) > 0){
+				bottom = fillFields("Max HP", "+" + affix.effectiveHP(levelFrom), "+" + affix.effectiveHP(levelTo), bottom);
+			}
+			if (affix.effectiveMana(levelFrom) > 0){
+				bottom = fillFields("Max Mana", "+" + affix.effectiveMana(levelFrom), "+" + affix.effectiveMana(levelTo), bottom);
+			}
+			if (affix.effectiveManaRegen(levelFrom) > 0f){
+				bottom = fillFields("Mana Regen",
+						String.format(java.util.Locale.ENGLISH, "+%.1f", affix.effectiveManaRegen(levelFrom)),
+						String.format(java.util.Locale.ENGLISH, "+%.1f", affix.effectiveManaRegen(levelTo)), bottom);
+			}
+			if (affix.effectiveSkillPowerPct(levelFrom) > 0){
+				bottom = fillFields("Skill Power", "+" + affix.effectiveSkillPowerPct(levelFrom) + "%", "+" + affix.effectiveSkillPowerPct(levelTo) + "%", bottom);
+			}
+			if (affix.effectiveCritPct(levelFrom) > 0){
+				bottom = fillFields("Crit", "+" + affix.effectiveCritPct(levelFrom) + "%", "+" + affix.effectiveCritPct(levelTo) + "%", bottom);
 			}
 		}
 

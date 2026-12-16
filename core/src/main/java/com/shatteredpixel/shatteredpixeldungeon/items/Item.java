@@ -404,6 +404,10 @@ public class Item implements Bundlable {
 		
 		this.level++;
 
+		if (this instanceof EquipableItem && Dungeon.hero != null && ((EquipableItem) this).isEquipped(Dungeon.hero)) {
+			Dungeon.hero.syncRpgStats(true);
+		}
+
 		updateQuickslot();
 		
 		return this;

@@ -30,6 +30,9 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.HoldFast;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Belongings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.rpg.HeroRpgState;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.ui.SkillBarLayout;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.ui.SkillSlotButton;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -65,7 +68,12 @@ public class Toolbar extends Component {
 	private Tool btnInventory;
 	private QuickslotTool[] btnQuick;
 	private SlotSwapTool btnSwap;
-	
+
+	//Grimdescent: class battle skills for the Mixed/Full interface (the mobile UI uses HandheldControlPad)
+	private SkillSlotButton[] btnSkills;
+	private float skillsMinLeft = 0;
+	private SkillBarLayout.Placement skillPlacement;
+
 	private PickedUpItem pickedUp;
 	
 	private boolean lastEnabled = true;
@@ -518,7 +526,38 @@ public class Toolbar extends Component {
 			}
 		}
 
+		if (SPDSettings.interfaceSize() > 0) {
+			btnSkills = new SkillSlotButton[HeroRpgState.SKILL_SLOTS];
+			for (int i = 0; i < btnSkills.length; i++) {
+				add(btnSkills[i] = new SkillSlotButton(i));
+			}
+		}
+
 		add(pickedUp = new PickedUpItem());
+	}
+
+	/**
+	 * Left limit for the skill bar: the status pane, its MP/Corruption bars and the game log
+	 * occupy the bottom-left of the large UI. Call before the first layout.
+	 */
+	public void setSkillBarMinLeft(float minLeft) {
+		skillsMinLeft = minLeft;
+	}
+
+	/** Where the skill bar currently sits, or null when this toolbar has none. */
+	public SkillBarLayout.Placement skillPlacement() {
+		return skillPlacement;
+	}
+
+	private void layoutSkills(float toolsLeft) {
+		if (btnSkills == null) return;
+		//the tag column (attack/loot/action/resume) runs up the right edge unless the indicators are flipped
+		float stackRight = width - (SPDSettings.flipTags() ? 0 : Tag.SIZE) - SkillBarLayout.EDGE_GAP;
+		skillPlacement = SkillBarLayout.place(btnSkills.length, y, toolsLeft, skillsMinLeft, stackRight);
+		for (int i = 0; i < btnSkills.length; i++) {
+			btnSkills[i].setRect(skillPlacement.buttonLeft(i), skillPlacement.top,
+					SkillBarLayout.BTN_W, SkillBarLayout.BTN_H);
+		}
 	}
 	
 	@Override
@@ -573,6 +612,8 @@ public class Toolbar extends Component {
 				btnQuick[i].setPos(right-btnQuick[i].width(), y+2);
 				right = btnQuick[i].left();
 			}
+
+			layoutSkills(right);
 
 			//swap button never appears on larger interface sizes
 
@@ -698,6 +739,11 @@ public class Toolbar extends Component {
 					((Tool)tool).enable( lastEnabled );
 				}
 			}
+			if (btnSkills != null) {
+				for (SkillSlotButton s : btnSkills) {
+					s.enable( lastEnabled );
+				}
+			}
 		}
 		
 		if (!Dungeon.hero.isAlive()) {
@@ -713,6 +759,11 @@ public class Toolbar extends Component {
 			tool.alpha(value);
 		}
 		btnSwap.alpha( value );
+		if (btnSkills != null) {
+			for (SkillSlotButton s : btnSkills) {
+				s.setAlpha( value );
+			}
+		}
 	}
 
 	public void pickup( Item item, int cell ) {

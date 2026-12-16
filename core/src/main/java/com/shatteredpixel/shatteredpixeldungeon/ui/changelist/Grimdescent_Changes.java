@@ -43,6 +43,17 @@ public class Grimdescent_Changes {
 		changes.hardlight(Window.TITLE_COLOR);
 		changeInfos.add(changes);
 
+		changes.addButton(new ChangeButton(new ItemSprite(ItemSpriteSheet.WAND_MAGIC_MISSILE), "Battle Skills & Mana",
+				"Every hero class has **3 active battle skills** that cost mana and go on cooldown:\n\n" +
+				"_-_ Tap a skill on the skill bar to use it on the nearest enemy in range. Long-press (or right-click) a skill to read what it does.\n" +
+				"_-_ Keyboard: **V / B / N** (or **7 / 8 / 9**), rebindable in Key Bindings.\n" +
+				"_-_ The blue **Mana** bar refills a little every turn and with each melee hit, and finishing an enemy with a skill refunds some mana.\n" +
+				"_-_ **Vials of Aether** restore mana and grant a short Mana Surge."));
+
+		changes.addButton(new ChangeButton(new ItemSprite(ItemSpriteSheet.RING_GARNET), "Leveling & Gear Attributes",
+				"_-_ Every level-up grants **2 attribute points** to spend in the Hero window: **Vitality** (Max HP, healing), **Arcana** (Max Mana, mana regen, skill power), **Might** (physical damage, accuracy) and **Haste** (shorter skill cooldowns, crit, evasion).\n" +
+				"_-_ Weapons, armor, rings and artifacts can roll bonus **Max HP, Max Mana, Mana Regen, Skill Power, Crit** or **Cooldown Reduction**, and these bonuses grow with every upgrade."));
+
 		changes.addButton(new ChangeButton(Icons.get(Icons.TALENT), "The Sanctuary Hub",
 				"A persistent between-run gothic meta-progression hub accessible from the Title screen and Game Over:\n\n" +
 				"_-_ Earn **Soul Shards** from every descent.\n" +
@@ -79,6 +90,11 @@ public class Grimdescent_Changes {
 				"_-_ Original gothic title banner, cathedral UI chrome, live theme switching, and darkened biome palettes.\n" +
 				"_-_ Original D-Phrygian gothic soundtrack tracks.\n" +
 				"_-_ Full **Portrait** and **Landscape** support with automatic tilt rotation plus **Settings -> Display -> Force landscape**."));
+
+		changes.addButton(new ChangeButton(Icons.get(Icons.CONTROLLER), "Controls for Every Screen",
+				"_-_ **Phones:** an on-screen **D-Pad** and **Action Pad**, with the skill bar right above them, in portrait and landscape.\n" +
+				"_-_ **Tablets & desktop** (Mixed or Full interface): the skill bar sits in the toolbar, and the skill keys work there too.\n" +
+				"_-_ Every dungeon floor is checked so the way down can always be reached with 4-way (D-Pad) movement."));
 
 		changes.addButton(new ChangeButton(Icons.get(Icons.INFO), "100% Free & GPLv3 Open Source",
 				"Grimdescent v1.0.0 Free Edition contains:\n\n" +

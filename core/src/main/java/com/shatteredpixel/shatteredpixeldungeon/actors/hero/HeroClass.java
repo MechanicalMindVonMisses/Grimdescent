@@ -56,6 +56,8 @@ import com.shatteredpixel.shatteredpixeldungeon.grimdescent.classes.SanguineGrim
 import com.shatteredpixel.shatteredpixeldungeon.grimdescent.classes.SanguineVeil;
 import com.shatteredpixel.shatteredpixeldungeon.grimdescent.classes.ScourgeLash;
 import com.shatteredpixel.shatteredpixeldungeon.grimdescent.classes.SoulReap;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.rpg.ItemAffix;
+import com.shatteredpixel.shatteredpixeldungeon.grimdescent.rpg.VialOfAether;
 import com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfToxicGas;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRetribution;
@@ -116,10 +118,15 @@ public enum HeroClass {
 	public void initHero( Hero hero ) {
 
 		hero.heroClass = this;
+		hero.rpgState.initForClass(this);
 		Talent.initClassTalents(hero);
 
 		Item i = new ClothArmor().identify();
-		if (!Challenges.isItemBlocked(i)) hero.belongings.armor = (ClothArmor)i;
+		if (!Challenges.isItemBlocked(i)) {
+			ClothArmor starterArmor = (ClothArmor) i;
+			starterArmor.rpgAffix = new ItemAffix(4, 2, 0f, 0, 0, 0);
+			hero.belongings.armor = starterArmor;
+		}
 
 		i = new Food();
 		if (!Challenges.isItemBlocked(i)) i.collect();
@@ -174,6 +181,17 @@ public enum HeroClass {
 				}
 			}
 		}
+
+		// Starter RPG weapon affix & Vial of Aether mana flask
+		if (hero.belongings.weapon instanceof com.shatteredpixel.shatteredpixeldungeon.items.EquipableItem) {
+			((com.shatteredpixel.shatteredpixeldungeon.items.EquipableItem) hero.belongings.weapon).rpgAffix =
+					new ItemAffix(0, 6, 0f, 6, 4, 0);
+		}
+		if (hero.belongings.artifact != null) {
+			hero.belongings.artifact.rpgAffix = new ItemAffix(2, 6, 0.2f, 6, 0, 0);
+		}
+		new VialOfAether().collect();
+		hero.syncRpgStats(true);
 
 	}
 

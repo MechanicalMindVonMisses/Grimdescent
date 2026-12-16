@@ -77,7 +77,8 @@ public class RotGardenRoom extends SpecialRoom {
 			}
 
 			//place the heart in a slightly random location sufficiently far from the entrance
-			PathFinder.buildDistanceMap(entryPos, passable);
+			//Grimdescent: 4-way movement, so only orthogonally reachable grass counts as open
+			PathFinder.buildCardinalDistanceMap(entryPos, passable);
 			candidates.clear();
 			openCells = 0;
 			for (Point p : getPoints()) {
@@ -162,7 +163,8 @@ public class RotGardenRoom extends SpecialRoom {
 			}
 		}
 
-		PathFinder.buildDistanceMap(heartPos, newPassable);
+		//Grimdescent: the safe path past lashers must be walkable with 4-way movement
+		PathFinder.buildCardinalDistanceMap(heartPos, newPassable);
 
 		if (PathFinder.distance[entryPos] == Integer.MAX_VALUE){
 			System.arraycopy(passable, 0, newPassable, 0, passable.length);
